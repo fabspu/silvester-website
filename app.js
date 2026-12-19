@@ -139,6 +139,8 @@ const sky = (() => {
   const cv = $('#sky'), cx = cv.getContext('2d'), fv = $('#fx'), fx = fv.getContext('2d');
   const bg = document.createElement('canvas'), bx = bg.getContext('2d');
   let W = 0, H = 0, k = 1, palette = [], stars = [], dust = [], rockets = [], parts = [], running = false;
+  let wins = [], beacons = [], last = 0;
+  const LIGHTS = ['rgb(255,204,122)', 'rgb(255,222,160)', 'rgb(255,236,200)', 'rgb(255,190,110)'], COOL = 'rgb(196,214,255)';
 
   const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
@@ -152,29 +154,14 @@ const sky = (() => {
   function paint() {
     const look = root.dataset.look, r = seeded(2026);
     palette = getComputedStyle(root).getPropertyValue('--fw').split(',').map(s => s.trim()).filter(Boolean);
-    stars = []; dust = [];
+    stars = []; dust = []; wins = []; beacons = [];
     bx.clearRect(0, 0, W, H);
     if (look === 'mitternacht') {
       const g = bx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#03061a'); g.addColorStop(.65, '#0c1545'); g.addColorStop(1, '#22307a');
       bx.fillStyle = g; bx.fillRect(0, 0, W, H);
-      for (let i = 0; i < W * H / 4200; i++) stars.push({ x: r() * W, y: r() * H * .78, s: r() * 1.4 + .4, p: r() * 6.3 });
-      // Skyline mit Fernsehturm
-      const tx = W * .7;
-      bx.fillStyle = '#050818';
-      bx.fillRect(tx - 3, H * .5, 6, H * .5);
-      bx.beginPath(); bx.arc(tx, H * .58, Math.max(10, H * .018), 0, Math.PI * 2); bx.fill();
-      bx.fillRect(tx - 1, H * .44, 2, H * .07);
-      bx.fillStyle = '#ff4d6d'; bx.fillRect(tx - 1.5, H * .44, 3, 3);
-      let x = -10;
-      while (x < W) {
-        const bw = 22 + r() * 52, bh = H * (.05 + r() * .17);
-        bx.fillStyle = '#050818'; bx.fillRect(x, H - bh, bw + 1, bh);
-        for (let wy = H - bh + 8; wy < H - 6; wy += 11)
-          for (let wx = x + 5; wx < x + bw - 6; wx += 8)
-            if (r() < .16) { bx.fillStyle = `rgba(255,214,140,${.3 + r() * .45})`; bx.fillRect(wx, wy, 3, 4); }
-        x += bw + r() * 5;
-      }
+      for (let i = 0; i < W * H / 4200; i++) stars.push({ x: r() * W, y: r() * H * .64, s: r() * 1.4 + .4, p: r() * 6.3 });
+      city(r);
     } else if (look === 'gala') {
       bx.fillStyle = '#0b0a08'; bx.fillRect(0, 0, W, H);
       const ox = W / 2, oy = H + 10, R = Math.hypot(W, H);
@@ -209,6 +196,106 @@ const sky = (() => {
     if (reduce) frame(0);
   }
 
+  // Skyline: ferne Reihe fest ins Bild, vordere Reihe mit schaltbaren Fenstern
+  function city(r) {
+    const s = Math.max(.8, Math.min(1.3, H / 800));
+    let x = -20;
+    while (x < W) {
+      const bw = (30 + r() * 70) * s, bh = H * (.14 + r() * .15);
+      bx.fillStyle = '#0d1441';
+      bx.fillRect(x, H - bh, bw, bh);
+      if (r() < .35) bx.fillRect(x + bw * .35, H - bh - 7 * s, bw * .25, 7 * s);
+      for (let wy = H - bh + 6 * s; wy < H - 4; wy += 8 * s)
+        for (let wx = x + 4 * s; wx < x + bw - 5 * s; wx += 6 * s)
+          if (r() < .07) { bx.fillStyle = `rgba(255,200,130,${.1 + r() * .14})`; bx.fillRect(wx, wy, 2 * s, 3 * s); }
+      x += bw - 4 * s + r() * 12 * s;
+    }
+    // Fernsehturm zwischen den Reihen
+    const tx = W * (W > 700 ? .85 : .8), ball = H * .6, br = Math.max(11, H * .019), top = H * .43;
+    bx.fillStyle = '#080d2e';
+    bx.beginPath(); bx.moveTo(tx - 7 * s, H); bx.lineTo(tx - 2.5 * s, ball); bx.lineTo(tx + 2.5 * s, ball); bx.lineTo(tx + 7 * s, H); bx.fill();
+    bx.beginPath(); bx.arc(tx, ball, br, 0, Math.PI * 2); bx.fill();
+    bx.fillRect(tx - 2 * s, ball - br - H * .05, 4 * s, H * .05 + 2);
+    bx.fillRect(tx - 1, top, 2, ball - br - H * .05 - top + 1);
+    bx.fillStyle = 'rgba(255,214,150,.4)';
+    bx.fillRect(tx - br * .75, ball - 1.5 * s, br * 1.5, 3 * s);
+    beacons.push({ x: tx, y: top, p: 0 });
+
+    x = -12;
+    while (x < W) {
+      const t = r(), fh = (10 + r() * 2) * s;
+      const cols = 2 + (r() * 6 | 0), ww = (3 + r() * 2) * s, gap = (3 + r() * 3) * s, pad = (4 + r() * 3) * s;
+      const maxF = Math.max(3, Math.floor(H * .27 / fh));
+      const floors = Math.min(maxF, t < .35 ? 3 + (r() * 3 | 0) : 5 + (r() * 15 | 0));
+      const bw = pad * 2 + cols * ww + (cols - 1) * gap, bh = floors * fh + pad, y0 = H - bh;
+      bx.fillStyle = '#04071a';
+      bx.fillRect(x, y0, bw, bh);
+      let extra = 0;
+      if (t < .35) {
+        // Altbau: Satteldach mit Schornstein
+        const rh = bw * .3;
+        bx.beginPath(); bx.moveTo(x - 2 * s, y0); bx.lineTo(x + bw / 2, y0 - rh); bx.lineTo(x + bw + 2 * s, y0); bx.fill();
+        bx.fillRect(x + bw * .72, y0 - rh * .8, 4 * s, rh * .7);
+      } else if (t < .6) {
+        // Hochhaus mit Aufbau, ab 12 Etagen Antenne mit Warnlicht
+        bx.fillRect(x + bw * .2, y0 - 6 * s, bw * .6, 6 * s);
+        if (floors > 11) { bx.fillRect(x + bw / 2 - 1, y0 - 24 * s, 2, 18 * s); beacons.push({ x: x + bw / 2, y: y0 - 24 * s, p: r() * 6 }); }
+      } else if (t < .8 && cols > 3) {
+        // gestaffelter Aufsatz
+        extra = 1 + (r() * 3 | 0);
+      } else {
+        // Flachdach mit Wassertank
+        bx.fillRect(x + bw * .25, y0 - 7 * s, 8 * s, 7 * s);
+        bx.fillRect(x + bw * .25 + 3 * s, y0 - 10 * s, 2 * s, 3 * s);
+      }
+      const grid = (gx, gy, c, f) => {
+        for (let i = 0; i < f; i++) for (let j = 0; j < c; j++) {
+          const wx = gx + j * (ww + gap), wy = gy + i * fh, wh = fh * .56;
+          bx.fillStyle = '#0a1134'; bx.fillRect(wx, wy, ww, wh);
+          const on = r() < .3;
+          wins.push({ x: wx, y: wy, w: ww, h: wh, on, a: on ? 1 : 0, c: r() < .1 ? COOL : LIGHTS[r() * 4 | 0] });
+        }
+      };
+      grid(x + pad, y0 + pad, cols, floors);
+      if (extra) {
+        const c2 = cols - 2, sw = pad * 2 + c2 * ww + (c2 - 1) * gap, sx = x + (bw - sw) / 2, sy = y0 - extra * fh;
+        bx.fillStyle = '#04071a'; bx.fillRect(sx, sy, sw, extra * fh);
+        grid(sx + pad, sy + pad * .6, c2, extra);
+      }
+      x += bw + (r() < .55 ? 0 : r() * 6 * s);
+    }
+  }
+
+  function lights(t) {
+    const dt = Math.min(100, t - last || 16); last = t;
+    if (!reduce && wins.length) {
+      // pro Sekunde etwa ein Fenster je 300; an:aus bleibt bei rund 30 %
+      let n = wins.length / 300 * dt / 1000;
+      while (n > 0) {
+        if (Math.random() < n) {
+          const w = wins[Math.random() * wins.length | 0];
+          if (w.on) w.on = false; else if (Math.random() < .43) w.on = true;
+        }
+        n--;
+      }
+    }
+    for (const w of wins) {
+      const goal = w.on ? 1 : 0;
+      if (w.a !== goal) w.a = reduce ? goal : w.a < goal ? Math.min(1, w.a + dt / 900) : Math.max(0, w.a - dt / 700);
+      if (w.a < .02) continue;
+      cx.fillStyle = w.c;
+      cx.globalAlpha = w.a * .14; cx.fillRect(w.x - 2, w.y - 2, w.w + 4, w.h + 4);
+      cx.globalAlpha = w.a * .9; cx.fillRect(w.x, w.y, w.w, w.h);
+    }
+    cx.fillStyle = '#ff3b5c';
+    for (const b of beacons) {
+      const a = reduce ? 1 : .15 + .85 * Math.max(0, Math.sin(t / 650 + b.p)) ** 6;
+      cx.globalAlpha = a * .25; cx.beginPath(); cx.arc(b.x, b.y, 5, 0, Math.PI * 2); cx.fill();
+      cx.globalAlpha = a; cx.beginPath(); cx.arc(b.x, b.y, 1.8, 0, Math.PI * 2); cx.fill();
+    }
+    cx.globalAlpha = 1;
+  }
+
   function launch(n = 1) {
     if (reduce) return;
     for (let i = 0; i < n; i++) setTimeout(() => {
@@ -237,6 +324,7 @@ const sky = (() => {
       cx.fillStyle = s.c || '#fff';
       cx.fillRect(s.x, s.y, s.s, s.s);
     }
+    lights(t);
     for (const d of dust) {
       if (!reduce) { d.y -= d.v; if (d.y < -4) d.y = H + 4; }
       cx.globalAlpha = .3 + .5 * Math.sin(t / 500 + d.p) ** 2;
