@@ -4,7 +4,15 @@ const root = document.documentElement;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const LOOKS = ['mitternacht', 'gala', 'disco'];
+// Akzentfarben zur Auswahl: Farbe für Buttons und Kurve, dazu passende Feuerwerksfarben
+const ACCENTS = {
+  pink:       { name: 'Pink',       c: '#ff6b9a', fw: '#ff6b9a,#7ee0ff,#ffd36b,#b69cff,#ffffff' },
+  champagner: { name: 'Champagner', c: '#f3c875', fw: '#f3c875,#fff1c9,#ffb24d,#ffffff,#ffe0a3' },
+  eisblau:    { name: 'Eisblau',    c: '#71d7ff', fw: '#71d7ff,#cdf3ff,#ffffff,#8ea6ff,#b8fff1' },
+  lavendel:   { name: 'Lavendel',   c: '#b9a2ff', fw: '#b9a2ff,#e6dcff,#ff9fd4,#ffffff,#8fd3ff' },
+  koralle:    { name: 'Koralle',    c: '#ff8a6b', fw: '#ff8a6b,#ffc6a3,#ffe08a,#ffffff,#ff6b9a' },
+  polarlicht: { name: 'Polarlicht', c: '#6ff0b6', fw: '#6ff0b6,#62d8ff,#c9ffe7,#ffffff,#b9a2ff' },
+};
 const TOTAL = 15;
 const QUARTERS = ['Jan–Mär', 'Apr–Jun', 'Jul–Sep', 'Okt–Dez'];
 const KEY = 'silvester-2026-prototyp';
@@ -23,7 +31,7 @@ const STEPS = [
   { type: 'card' },
 ];
 
-const fresh = () => ({ step: 0, look: 'mitternacht', answers: { score: 7, curve: [5, 6, 7, 8], moment: '', predictions: ['', '', ''] } });
+const fresh = () => ({ step: 0, accent: 'pink', answers: { score: 7, curve: [5, 6, 7, 8], moment: '', predictions: ['', '', ''] } });
 let state = fresh();
 const card = $('#card');
 
@@ -108,7 +116,7 @@ function act(a) {
   } else if (a === 'prev' && state.step > 0) {
     state.step--;
   } else if (a === 'restart') {
-    state = { ...fresh(), look: state.look };
+    state = { ...fresh(), accent: state.accent };
   } else return;
   render(true);
   window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
@@ -138,7 +146,7 @@ card.addEventListener('keydown', e => {
 const sky = (() => {
   const cv = $('#sky'), cx = cv.getContext('2d'), fv = $('#fx'), fx = fv.getContext('2d');
   const bg = document.createElement('canvas'), bx = bg.getContext('2d');
-  let W = 0, H = 0, k = 1, palette = [], stars = [], dust = [], rockets = [], parts = [], running = false;
+  let W = 0, H = 0, k = 1, palette = [], stars = [], rockets = [], parts = [], running = false;
   let wins = [], beacons = [], last = 0;
   const LIGHTS = ['rgb(255,204,122)', 'rgb(255,222,160)', 'rgb(255,236,200)', 'rgb(255,190,110)'], COOL = 'rgb(196,214,255)';
 
@@ -151,48 +159,20 @@ const sky = (() => {
     paint();
   }
 
-  function paint() {
-    const look = root.dataset.look, r = seeded(2026);
+  function setPalette() {
     palette = getComputedStyle(root).getPropertyValue('--fw').split(',').map(s => s.trim()).filter(Boolean);
-    stars = []; dust = []; wins = []; beacons = [];
+  }
+
+  function paint() {
+    const r = seeded(2026);
+    setPalette();
+    stars = []; wins = []; beacons = [];
     bx.clearRect(0, 0, W, H);
-    if (look === 'mitternacht') {
-      const g = bx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#03061a'); g.addColorStop(.65, '#0c1545'); g.addColorStop(1, '#22307a');
-      bx.fillStyle = g; bx.fillRect(0, 0, W, H);
-      for (let i = 0; i < W * H / 4200; i++) stars.push({ x: r() * W, y: r() * H * .64, s: r() * 1.4 + .4, p: r() * 6.3 });
-      city(r);
-    } else if (look === 'gala') {
-      bx.fillStyle = '#0b0a08'; bx.fillRect(0, 0, W, H);
-      const ox = W / 2, oy = H + 10, R = Math.hypot(W, H);
-      const glow = bx.createRadialGradient(ox, oy, 0, ox, oy, H * .8);
-      glow.addColorStop(0, 'rgba(216,183,101,.16)'); glow.addColorStop(1, 'rgba(216,183,101,0)');
-      bx.fillStyle = glow; bx.fillRect(0, 0, W, H);
-      bx.strokeStyle = 'rgba(216,183,101,.09)'; bx.lineWidth = 1;
-      for (let i = 0; i < 28; i++) {
-        const a = Math.PI + Math.PI * (i + .5) / 28;
-        bx.beginPath(); bx.moveTo(ox, oy); bx.lineTo(ox + Math.cos(a) * R, oy + Math.sin(a) * R); bx.stroke();
-      }
-      for (let i = 1; i <= 6; i++) {
-        bx.strokeStyle = `rgba(216,183,101,${.26 - i * .03})`;
-        bx.beginPath(); bx.arc(ox, oy, i * Math.min(W, H) * .1, Math.PI, 0); bx.stroke();
-      }
-      bx.strokeStyle = 'rgba(216,183,101,.35)'; bx.strokeRect(12.5, 12.5, W - 25, H - 25);
-      bx.strokeStyle = 'rgba(216,183,101,.18)'; bx.strokeRect(18.5, 18.5, W - 37, H - 37);
-      for (let i = 0; i < 80; i++) dust.push({ x: r() * W, y: r() * H, s: r() * 1.6 + .4, v: .12 + r() * .3, p: r() * 6.3 });
-    } else {
-      bx.fillStyle = '#2b1a12'; bx.fillRect(0, 0, W, H);
-      const band = Math.max(14, H * .028), bands = ['#5fb3a1', '#e35d7a', '#f2b134', '#e8692b'];
-      const horizon = H - band * bands.length;
-      const R = Math.min(W * .5, H * .4), cx0 = W / 2;
-      const g = bx.createLinearGradient(0, horizon - R, 0, horizon);
-      g.addColorStop(0, '#f6c445'); g.addColorStop(.55, '#ef8a2e'); g.addColorStop(1, '#e35d7a');
-      bx.fillStyle = g; bx.beginPath(); bx.arc(cx0, horizon, R, Math.PI, 0); bx.fill();
-      bx.fillStyle = '#2b1a12';
-      for (let i = 0, y = horizon - R * .45; y < horizon; i++) { const h = 2 + i * 1.6; bx.fillRect(cx0 - R, y, R * 2, h); y += h + 10; }
-      bands.forEach((c, i) => { bx.fillStyle = c; bx.fillRect(0, horizon + i * band, W, band + 1); });
-      for (let i = 0; i < 40; i++) stars.push({ x: r() * W, y: r() * (horizon - R) * .95, s: r() * 2 + 1, p: r() * 6.3, c: bands[i % 4] });
-    }
+    const g = bx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#03061a'); g.addColorStop(.65, '#0c1545'); g.addColorStop(1, '#22307a');
+    bx.fillStyle = g; bx.fillRect(0, 0, W, H);
+    for (let i = 0; i < W * H / 4200; i++) stars.push({ x: r() * W, y: r() * H * .64, s: r() * 1.4 + .4, p: r() * 6.3 });
+    city(r);
     if (reduce) frame(0);
   }
 
@@ -306,13 +286,13 @@ const sky = (() => {
   }
 
   function burst(r) {
-    const look = root.dataset.look, n = 70 + Math.random() * 50, max = (2.2 + Math.random() * 1.8) * k;
+    const n = 70 + Math.random() * 50, max = (2.2 + Math.random() * 1.8) * k;
     const alt = palette[Math.floor(Math.random() * palette.length)];
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, sp = max * (i % 3 ? .75 + Math.random() * .25 : Math.random());
       const life = 55 + Math.random() * 40;
       parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life, max: life,
-        c: i % 5 ? r.c : alt, w: look === 'disco' ? 3 : look === 'gala' ? 1.4 : 2, tw: look === 'gala' });
+        c: i % 5 ? r.c : alt, w: 2 });
     }
   }
 
@@ -321,16 +301,10 @@ const sky = (() => {
     cx.drawImage(bg, 0, 0, W, H);
     for (const s of stars) {
       cx.globalAlpha = reduce ? .7 : .45 + .55 * Math.sin(t / 650 + s.p) ** 2;
-      cx.fillStyle = s.c || '#fff';
+      cx.fillStyle = '#fff';
       cx.fillRect(s.x, s.y, s.s, s.s);
     }
     lights(t);
-    for (const d of dust) {
-      if (!reduce) { d.y -= d.v; if (d.y < -4) d.y = H + 4; }
-      cx.globalAlpha = .3 + .5 * Math.sin(t / 500 + d.p) ** 2;
-      cx.fillStyle = '#e9cf86';
-      cx.beginPath(); cx.arc(d.x, d.y, d.s, 0, Math.PI * 2); cx.fill();
-    }
     cx.globalAlpha = 1;
     fx.clearRect(0, 0, W, H);
     fx.globalCompositeOperation = 'lighter';
@@ -344,7 +318,7 @@ const sky = (() => {
     parts = parts.filter(p => {
       const ox = p.x, oy = p.y;
       p.vx *= .982; p.vy = p.vy * .982 + .045 * k; p.x += p.vx; p.y += p.vy; p.life--;
-      fx.globalAlpha = Math.max(0, p.life / p.max) * (p.tw && Math.random() < .3 ? .3 : 1);
+      fx.globalAlpha = Math.max(0, p.life / p.max);
       fx.strokeStyle = p.c; fx.lineWidth = p.w;
       fx.beginPath(); fx.moveTo(ox, oy); fx.lineTo(p.x, p.y); fx.stroke();
       return p.life > 0;
@@ -365,24 +339,30 @@ const sky = (() => {
     launch(1);
   }, 7000);
 
-  return { launch, repaint: paint };
+  return { launch, setPalette };
 })();
 
-// ---------- Look-Umschalter ----------
-function setLook(l) {
-  if (!LOOKS.includes(l)) l = 'mitternacht';
-  state.look = l;
-  root.dataset.look = l;
-  document.querySelectorAll('.looks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === l));
-  if (location.hash.slice(1) !== l) history.replaceState(null, '', '#' + l);
-  sky.repaint();
+// ---------- Akzentfarbe ----------
+$('#swatches').innerHTML = Object.entries(ACCENTS).map(([id, a]) =>
+  `<button type="button" data-accent="${id}" style="--c:${a.c}" aria-label="${a.name}" title="${a.name}"></button>`).join('');
+
+function setAccent(id) {
+  if (!ACCENTS[id]) id = 'pink';
+  const a = ACCENTS[id];
+  state.accent = id;
+  root.style.setProperty('--accent', a.c);
+  root.style.setProperty('--fw', a.fw);
+  $('#accentName').textContent = a.name;
+  document.querySelectorAll('#swatches button').forEach(b => b.setAttribute('aria-pressed', b.dataset.accent === id));
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  sky.setPalette();
   save();
 }
-document.querySelector('.looks').addEventListener('click', e => {
+$('#swatches').addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (b) { setLook(b.dataset.look); sky.launch(2); const svg = $('#curve'); if (svg) drawCurve(svg, state.answers.curve); }
+  if (b) { setAccent(b.dataset.accent); sky.launch(2); }
 });
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (LOOKS.includes(h) && h !== state.look) setLook(h); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (ACCENTS[h] && h !== state.accent) setAccent(h); });
 new ResizeObserver(() => { const svg = $('#curve'); if (svg) drawCurve(svg, state.answers.curve); }).observe(card);
 
 // ---------- Start ----------
@@ -395,7 +375,7 @@ function boot(d) {
     state.step = Math.min(Math.max(0, state.step | 0), STEPS.length - 1);
   }
   const h = location.hash.slice(1);
-  setLook(LOOKS.includes(h) ? h : state.look);
+  setAccent(ACCENTS[h] ? h : state.accent);
   render(false);
 }
 window.claude?.hot?.snapshot?.(() => state);
