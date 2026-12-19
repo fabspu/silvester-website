@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de" data-look="mitternacht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jahresrückblick 2026</title>
+<meta name="claude:search" content="Ein Jahresrückblick für Silvester als Kartendeck: Man beantwortet eine Frage nach der anderen, und nach jeder Antwort steigt ein Feuerwerk in den Himmel. Am Ende steht eine Jahreskarte mit Stimmungskurve und versiegelter Zeitkapsel. Prototyp mit drei umschaltbaren Looks: Nachthimmel mit Skyline, Art-déco in Schwarz-Gold und 70er-Disco.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Figtree:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600&family=Josefin+Sans:wght@400;600&family=Poiret+One&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <span class="tag">Prototyp · Look wählen</span>
+  <nav class="looks" aria-label="Look wählen">
+    <button type="button" data-look="mitternacht">Mitternacht</button>
+    <button type="button" data-look="gala">Gala</button>
+    <button type="button" data-look="disco">Disco</button>
+  </nav>
+</header>
+
+<main class="stage">
+  <article id="card" class="card" aria-live="polite"></article>
+  <p class="note">Prototyp mit 4 von 15 Fragen zum Ausprobieren. Antworten bleiben nur in diesem Browser.</p>
+</main>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="app.js"></script>
+</body>
+</html>
