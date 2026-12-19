@@ -4,15 +4,6 @@ const root = document.documentElement;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Akzentfarben zur Auswahl: Farbe für Buttons und Kurve, dazu passende Feuerwerksfarben
-const ACCENTS = {
-  pink:       { name: 'Pink',       c: '#ff6b9a', fw: '#ff6b9a,#7ee0ff,#ffd36b,#b69cff,#ffffff' },
-  champagner: { name: 'Champagner', c: '#f3c875', fw: '#f3c875,#fff1c9,#ffb24d,#ffffff,#ffe0a3' },
-  eisblau:    { name: 'Eisblau',    c: '#71d7ff', fw: '#71d7ff,#cdf3ff,#ffffff,#8ea6ff,#b8fff1' },
-  lavendel:   { name: 'Lavendel',   c: '#b9a2ff', fw: '#b9a2ff,#e6dcff,#ff9fd4,#ffffff,#8fd3ff' },
-  koralle:    { name: 'Koralle',    c: '#ff8a6b', fw: '#ff8a6b,#ffc6a3,#ffe08a,#ffffff,#ff6b9a' },
-  polarlicht: { name: 'Polarlicht', c: '#6ff0b6', fw: '#6ff0b6,#62d8ff,#c9ffe7,#ffffff,#b9a2ff' },
-};
 const TOTAL = 15;
 const QUARTERS = ['Jan–Mär', 'Apr–Jun', 'Jul–Sep', 'Okt–Dez'];
 const KEY = 'silvester-2026-prototyp';
@@ -31,19 +22,41 @@ const STEPS = [
   { type: 'card' },
 ];
 
-const fresh = () => ({ step: 0, accent: 'pink', answers: { score: 7, curve: [5, 6, 7, 8], moment: '', predictions: ['', '', ''] } });
+const fresh = () => ({ step: 0, answers: { score: 7, curve: [5, 6, 7, 8], moment: '', predictions: ['', '', ''], sealed: false } });
 let state = fresh();
 const card = $('#card');
 
-const SEAL = (() => {
+// Wachssiegel: unregelmäßiger Rand, Prägering, Jahreszahl
+const wax = cls => {
   let p = '';
-  for (let i = 0; i < 32; i++) {
-    const a = i / 32 * Math.PI * 2, r = i % 2 ? 28 : 31;
-    p += (i ? 'L' : 'M') + (32 + r * Math.cos(a)).toFixed(1) + ',' + (32 + r * Math.sin(a)).toFixed(1);
+  for (let i = 0; i < 40; i++) {
+    const a = i / 40 * Math.PI * 2, r = 31 + 2.2 * Math.sin(i * 1.7) + 1.6 * Math.sin(i * 3.3 + 1) + (i % 7 === 0 ? 2.5 : 0);
+    p += (i ? 'L' : 'M') + (40 + r * Math.cos(a)).toFixed(1) + ',' + (40 + r * Math.sin(a)).toFixed(1);
   }
-  return `<svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><path d="${p}Z"/><circle cx="32" cy="32" r="20"/><text x="32" y="38" text-anchor="middle">27</text></svg>`;
-})();
+  return `<svg class="${cls}" viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="wg-${cls.replace(/\W/g, '')}" cx="38%" cy="32%" r="75%">
+    <stop offset="0" class="w1"/><stop offset=".5" class="w2"/><stop offset="1" class="w3"/></radialGradient></defs>
+    <path d="${p}Z" fill="url(#wg-${cls.replace(/\W/g, '')})"/><circle cx="40" cy="40" r="21" class="ring"/>
+    <text x="40" y="45.8" text-anchor="middle" class="emb">2027</text><text x="40" y="45" text-anchor="middle" class="yr">2027</text></svg>`;
+};
 
+const STAMP = `<svg class="stamp" viewBox="0 0 64 120" aria-hidden="true"><defs>
+  <linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#5a3219"/><stop offset=".45" stop-color="#9a6438"/><stop offset="1" stop-color="#3f2210"/></linearGradient>
+  <linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#8a6a22"/><stop offset=".45" stop-color="#f1d38a"/><stop offset="1" stop-color="#7a5a18"/></linearGradient></defs>
+  <ellipse cx="32" cy="15" rx="13" ry="12" fill="url(#wood)"/><path d="M25 24 Q32 30 39 24 L37 72 H27Z" fill="url(#wood)"/>
+  <rect x="18" y="70" width="28" height="9" rx="3" fill="url(#brass)"/><path d="M14 79 H50 L52 114 Q32 119 12 114Z" fill="url(#brass)"/></svg>`;
+
+const envelope = a => `<div class="sealing${a.sealed ? ' done' : ''}" id="sealing"${a.sealed ? '' : ' hidden'}>
+  <div class="env">
+    <div class="env-back"></div>
+    <div class="letter">${a.predictions.map(p => `<p>${esc(p.trim()) || '…'}</p>`).join('')}</div>
+    <svg class="env-front" viewBox="0 0 240 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L120 82 L240 0 V150 H0Z"/><path class="fold" d="M0 150 L104 72 M240 150 L136 72"/></svg>
+    <svg class="env-flap" viewBox="0 0 240 92" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H240 L120 90Z"/></svg>
+    ${wax('wax big')}${STAMP}
+  </div>
+  <p class="seal-caption">Versiegelt bis 31.12.2027</p>
+</div>`;
+
+const sealedNav = `<button class="btn ghost" type="button" data-act="unseal">Nochmal ändern</button><button class="btn" type="button" data-act="next">Zur Jahreskarte</button>`;
 const head = s => `<div class="meta"><span>Frage ${s.nr} von ${TOTAL}</span><span>${s.part}</span></div>
   <div class="progress" aria-hidden="true">${Array.from({ length: TOTAL }, (_, i) => `<i class="${i < s.nr ? 'on' : ''}"></i>`).join('')}</div>`;
 const nav = (next = 'Weiter') => `<div class="nav"><button class="btn ghost" type="button" data-act="prev">Zurück</button><button class="btn" type="button" data-act="next">${next}</button></div>`;
@@ -63,16 +76,17 @@ const views = {
   text: (s, a) => `${head(s)}<h2>${s.q}</h2><p class="lead">${s.lead}</p>
     <textarea id="moment" aria-label="${s.q}" placeholder="${s.ph}">${esc(a.moment)}</textarea>${nav()}`,
   capsule: (s, a) => `${head(s)}<h2>${s.q}</h2>
-    <p class="lead">Diese Antworten werden versiegelt. Du siehst sie erst an Silvester 2027 wieder.</p>
-    <div class="fields">${s.fields.map((f, i) => `<label class="f"><span>${f}</span><input type="text" id="p${i}" data-p="${i}" value="${esc(a.predictions[i])}" placeholder="${s.ph[i]}"></label>`).join('')}</div>
-    <div class="seal-row">${SEAL}<span>Wird versiegelt bis 31.12.2027</span></div>${nav('Versiegeln')}`,
+    <p class="lead" id="capLead">${a.sealed ? 'Deine Vorhersagen sind versiegelt. Du siehst sie erst an Silvester 2027 wieder.' : 'Diese Antworten werden versiegelt. Du siehst sie erst an Silvester 2027 wieder.'}</p>
+    <div class="fields" id="capFields"${a.sealed ? ' hidden' : ''}>${s.fields.map((f, i) => `<label class="f"><span>${f}</span><input type="text" id="p${i}" data-p="${i}" value="${esc(a.predictions[i])}" placeholder="${s.ph[i]}"></label>`).join('')}</div>
+    ${envelope(a)}
+    <div class="nav" id="capNav">${a.sealed ? sealedNav : `<button class="btn ghost" type="button" data-act="prev">Zurück</button><button class="btn" type="button" data-act="seal">Versiegeln</button>`}</div>`,
   card: (s, a) => {
     const sealed = a.predictions.filter(p => p.trim()).length;
     return `<p class="hint">Silvester 2026</p><h1>Deine Jahreskarte</h1>
     <div class="stats"><div class="score">${a.score}<small>/10</small></div><svg class="curve small" id="curve" role="img" aria-label="Stimmungskurve über das Jahr"></svg></div>
     <h3>Schönster Moment</h3>
     <blockquote>${a.moment.trim() ? esc(a.moment) : '<span class="hint">Noch nichts eingetragen</span>'}</blockquote>
-    <div class="seal-row">${SEAL}<span>${sealed} von 3 Vorhersagen versiegelt bis 31.12.2027</span></div>
+    <div class="seal-row">${wax('wax mini')}<span>${a.sealed ? `${sealed} von 3 Vorhersagen versiegelt bis 31.12.2027` : 'Zeitkapsel noch nicht versiegelt'}</span></div>
     <div class="nav"><button class="btn ghost" type="button" data-act="restart">Von vorn</button><button class="btn" type="button" disabled>PDF herunterladen</button></div>
     <p class="hint">Der PDF-Download mit eingebetteter Zeitkapsel kommt in der fertigen Version.</p>`;
   },
@@ -109,17 +123,65 @@ function render(animate) {
   save();
 }
 
+let busy = false;
 function act(a) {
+  if (busy) return;
+  const type = STEPS[state.step].type;
+  if (a === 'next' && type === 'capsule' && !state.answers.sealed) a = 'seal';
+  if (a === 'seal') { sealUp(); return; }
+  if (a === 'unseal') { state.answers.sealed = false; render(false); return; }
   if (a === 'next' && state.step < STEPS.length - 1) {
     state.step++;
     sky.launch(STEPS[state.step].type === 'card' ? 8 : 1);
   } else if (a === 'prev' && state.step > 0) {
     state.step--;
   } else if (a === 'restart') {
-    state = { ...fresh(), accent: state.accent };
+    state = fresh();
   } else return;
   render(true);
   window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+}
+
+// ---------- Versiegeln: Brief in den Umschlag, Stempel drauf ----------
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function sealUp() {
+  const el = $('#sealing'), fields = $('#capFields'), q = c => el.querySelector(c);
+  busy = true;
+  card.querySelectorAll('#capNav button').forEach(b => b.disabled = true);
+  const done = () => {
+    state.answers.sealed = true; save();
+    $('#capLead').textContent = 'Deine Vorhersagen sind versiegelt. Du siehst sie erst an Silvester 2027 wieder.';
+    $('#capNav').innerHTML = sealedNav;
+    busy = false;
+  };
+  if (reduce) { fields.hidden = true; el.hidden = false; el.classList.add('done'); done(); return; }
+  const o = { fill: 'forwards' };
+  await fields.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 280, ...o }).finished;
+  fields.hidden = true; el.hidden = false;
+  q('.letter').innerHTML = state.answers.predictions.map(p => `<p>${esc(p.trim()) || '…'}</p>`).join('');
+  const letter = q('.letter'), flap = q('.env-flap'), stamp = q('.stamp'), big = q('.wax'), cap = q('.seal-caption');
+  el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+  await letter.animate([{ transform: 'translateY(-96px)', opacity: 0 }, { transform: 'translateY(-96px)', opacity: 1 }], { duration: 350, ...o }).finished;
+  await letter.animate([{ transform: 'translateY(-96px)' }, { transform: 'translateY(14px)' }], { duration: 700, easing: 'cubic-bezier(.6,0,.3,1)', ...o }).finished;
+  flap.style.zIndex = 4;
+  await flap.animate([{ transform: 'rotateX(180deg)' }, { transform: 'rotateX(0deg)' }], { duration: 480, easing: 'cubic-bezier(.4,0,.2,1)', ...o }).finished;
+  await wait(150);
+  await stamp.animate([
+    { opacity: 0, transform: 'translateY(-150px) rotate(-20deg)' },
+    { opacity: 1, transform: 'translateY(-60px) rotate(-10deg)', offset: .5 },
+    { opacity: 1, transform: 'translateY(0) rotate(0deg)' }
+  ], { duration: 520, easing: 'cubic-bezier(.55,0,1,.45)', ...o }).finished;
+  // Aufprall
+  stamp.animate([{ transform: 'scaleY(1)' }, { transform: 'scale(1.04,.86)' }, { transform: 'scaleY(1)' }], { duration: 240, ...o });
+  big.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(1.2)', offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: 'ease-out', ...o });
+  card.animate([{ transform: 'none' }, { transform: 'translate(0,4px)' }, { transform: 'translate(-3px,-1px)' }, { transform: 'translate(2px,1px)' }, { transform: 'none' }], { duration: 300 });
+  const b = big.getBoundingClientRect();
+  sky.pop(b.left + b.width / 2, b.top + b.height / 2);
+  await wait(520);
+  await stamp.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-110px) rotate(8deg)', opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.2,.7,.3,1)', ...o }).finished;
+  q('.yr').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, ...o });
+  await cap.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 450, ...o }).finished;
+  done();
 }
 
 card.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
@@ -339,30 +401,19 @@ const sky = (() => {
     launch(1);
   }, 7000);
 
-  return { launch, setPalette };
+  // kleiner Funkenregen an einer Stelle (beim Siegel)
+  function pop(x, y) {
+    if (reduce) return;
+    for (let i = 0; i < 50; i++) {
+      const a = Math.random() * Math.PI * 2, sp = (1 + Math.random() * 2.6) * k, life = 28 + Math.random() * 26;
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.2, life, max: life, c: palette[i % palette.length], w: 1.6 });
+    }
+    start();
+  }
+
+  return { launch, setPalette, pop };
 })();
 
-// ---------- Akzentfarbe ----------
-$('#swatches').innerHTML = Object.entries(ACCENTS).map(([id, a]) =>
-  `<button type="button" data-accent="${id}" style="--c:${a.c}" aria-label="${a.name}" title="${a.name}"></button>`).join('');
-
-function setAccent(id) {
-  if (!ACCENTS[id]) id = 'pink';
-  const a = ACCENTS[id];
-  state.accent = id;
-  root.style.setProperty('--accent', a.c);
-  root.style.setProperty('--fw', a.fw);
-  $('#accentName').textContent = a.name;
-  document.querySelectorAll('#swatches button').forEach(b => b.setAttribute('aria-pressed', b.dataset.accent === id));
-  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
-  sky.setPalette();
-  save();
-}
-$('#swatches').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (b) { setAccent(b.dataset.accent); sky.launch(2); }
-});
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (ACCENTS[h] && h !== state.accent) setAccent(h); });
 new ResizeObserver(() => { const svg = $('#curve'); if (svg) drawCurve(svg, state.answers.curve); }).observe(card);
 
 // ---------- Start ----------
@@ -371,11 +422,9 @@ function boot(d) {
   if (!s) try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (s && s.answers) {
     const f = fresh();
-    state = { ...f, ...s, answers: { ...f.answers, ...s.answers } };
+    state = { step: s.step, answers: { ...f.answers, ...s.answers } };
     state.step = Math.min(Math.max(0, state.step | 0), STEPS.length - 1);
   }
-  const h = location.hash.slice(1);
-  setAccent(ACCENTS[h] ? h : state.accent);
   render(false);
 }
 window.claude?.hot?.snapshot?.(() => state);
