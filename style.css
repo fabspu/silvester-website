@@ -98,6 +98,7 @@ svg.curve.small{height:130px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 
 .stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:8px}
+.stats.one{grid-template-columns:minmax(0,1fr)}
 .score{font:var(--tw) 64px/1 var(--ft);color:var(--accent)}
 .score small{font-size:22px;color:var(--card-muted)}
 blockquote{margin:0;padding:2px 0 2px 16px;border-left:3px solid var(--accent);font-size:17px}

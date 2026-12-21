@@ -1,0 +1,248 @@
+# ==========================================================================
+#  Fragen für den Jahresrückblick
+# ==========================================================================
+#
+#  Diese Datei bestimmt, welche Fragen auf der Seite gestellt werden.
+#  Ändern, speichern, fertig. Die Seite liest sie beim Öffnen neu ein.
+#  (Auf GitHub Pages kann es ein paar Minuten dauern, bis die neue Version da ist.)
+#
+#  Jede Frage beginnt mit  [[frage]]  und hat darunter ein paar Einträge.
+#  Die Reihenfolge in dieser Datei ist die Reihenfolge auf der Seite.
+#
+#  Grundregeln:
+#   - Texte stehen immer in "Anführungszeichen".
+#   - Anführungszeichen IM Text: „deutsche“ nehmen, die stören nicht.
+#   - Text über mehrere Zeilen: mit drei Anführungszeichen anfangen und aufhören,
+#       hinweis = """Erste Zeile
+#       zweite Zeile"""
+#   - Zeilen mit # am Anfang sind Kommentare und werden ignoriert.
+#   - {jahr} wird zum aktuellen Jahr (z. B. 2026), {nächstes_jahr} zum
+#     nächsten (z. B. 2027).
+#   - Wenn etwas kaputt ist, zeigt die Seite an, in welcher Zeile der Fehler steckt.
+#
+#  Was eine Frage haben kann:
+#
+#   id = "moment"        Pflicht. Ein kurzer Name ohne Leerzeichen, nur für die
+#                        Technik. NIE ÄNDERN, wenn die Frage schon mal benutzt
+#                        wurde, sonst findet die Seite die Antworten vom Vorjahr
+#                        nicht mehr. Für neue Fragen einfach ein neues Wort nehmen.
+#   frage = "…"          Pflicht. Die Frage selbst.
+#   teil = "…"           Überschrift oben rechts auf der Karte, z. B. "Rückblick".
+#                        Im PDF werden Fragen mit gleichem Teil zusammen aufgelistet.
+#   hinweis = "…"        Kleiner Text unter der Frage.
+#   platzhalter = "…"    Grauer Beispieltext im leeren Antwortfeld.
+#
+#   bonus = true         Die Frage gehört zur freiwilligen Bonusrunde.
+#   zeitkapsel = true    Die Antwort wird versiegelt und lässt sich erst an
+#                        Silvester {nächstes_jahr} wieder öffnen.
+#   kurz = "…"           Nur für Zeitkapsel-Fragen: Überschrift beim Öffnen
+#                        nächstes Jahr, z. B. "Brief an dich".
+#   karte = "…"          Die Antwort erscheint auf der Jahreskarte am Ende,
+#                        mit diesem Text als Überschrift.
+#   karte_oben = true    Die Antwort steht groß ganz oben auf der Jahreskarte
+#                        (gedacht für die drei Wörter).
+#
+#  Antwortarten (Standard ist ein normales Textfeld):
+#
+#   lang = true          Extra großes Textfeld, z. B. für einen Brief.
+#   felder = ["Mehr", "Weniger"]
+#                        Mehrere kleine Felder statt einem großen.
+#                        platzhalter ist dann auch eine Liste:
+#                        platzhalter = ["Mehr Zeit draußen …", "Weniger am Handy …"]
+#   art = "skala"        Schieberegler von 1 bis 10.
+#                        Dazu optional: beschriftung = ["zum Vergessen", "legendär"]
+#   art = "kurve"        Vier Regler (ein Quartal je Regler), die eine Kurve zeichnen.
+#
+# ==========================================================================
+
+
+# --------------------------------------------------------------------------
+#  Hauptfragen
+# --------------------------------------------------------------------------
+
+[[frage]]
+id = "score"
+art = "skala"
+teil = "Ankommen"
+frage = "Wie bewertest du dein Jahr von 1 bis 10?"
+beschriftung = ["zum Vergessen", "legendär"]
+
+[[frage]]
+id = "curve"
+art = "kurve"
+teil = "Ankommen"
+frage = "Wie ging es dir in jedem Quartal?"
+hinweis = "Schieb die Regler, die Kurve zeichnet sich mit."
+
+[[frage]]
+id = "moment"
+teil = "Rückblick"
+frage = "Was war dein schönster Moment?"
+hinweis = "Denk an einen Tag, eine Begegnung oder ein Gefühl, das dieses Jahr besonders gemacht hat."
+platzhalter = "Mein schönster Moment war …"
+karte = "Schönster Moment"
+
+[[frage]]
+id = "proud"
+teil = "Rückblick"
+frage = "Worauf bist du am meisten stolz?"
+hinweis = "Groß oder klein, für alle sichtbar oder nur für dich."
+platzhalter = "Ich bin stolz darauf, dass …"
+karte = "Am meisten stolz"
+
+[[frage]]
+id = "first"
+teil = "Rückblick"
+frage = "Was hast du dieses Jahr zum ersten Mal gemacht?"
+hinweis = "Ein Ort, eine Erfahrung, ein mutiger Moment."
+platzhalter = "Zum ersten Mal habe ich …"
+
+[[frage]]
+id = "place"
+teil = "Rückblick"
+frage = "Welcher Ort war dein Ort des Jahres?"
+hinweis = "Und warum gerade dieser?"
+platzhalter = "Mein Ort des Jahres war …"
+karte = "Ort des Jahres"
+
+[[frage]]
+id = "challenge"
+teil = "Herausforderungen"
+frage = "Was war deine größte Herausforderung, und wie bist du damit umgegangen?"
+hinweis = "Was war schwer, und was hat dir geholfen?"
+platzhalter = "Am schwersten war …"
+
+[[frage]]
+id = "decision"
+teil = "Herausforderungen"
+frage = "Welche Entscheidung hat dein Jahr am meisten geprägt?"
+hinweis = "Vielleicht auch eine, die du bewusst nicht getroffen hast."
+platzhalter = "Die Entscheidung, …"
+
+[[frage]]
+id = "learned"
+teil = "Herausforderungen"
+frage = "Was hast du dieses Jahr gelernt, über dich oder übers Leben, und was nimmst du mit?"
+hinweis = "Eine Erkenntnis, die du nicht vergessen willst."
+platzhalter = "Ich habe gelernt, dass …"
+
+[[frage]]
+id = "letgo"
+teil = "Herausforderungen"
+frage = "Was hast du losgelassen?"
+hinweis = "Eine Gewohnheit, eine Sorge, eine Erwartung."
+platzhalter = "Ich habe losgelassen …"
+
+[[frage]]
+id = "different"
+teil = "Herausforderungen"
+frage = "Was würdest du rückblickend anders machen?"
+hinweis = "Ohne dich fertigzumachen: Was hättest du gern früher gewusst?"
+platzhalter = "Rückblickend würde ich …"
+
+[[frage]]
+id = "people"
+teil = "Menschen"
+frage = "Wer hat dein Jahr besonders geprägt?"
+hinweis = "Und auf welche Weise?"
+platzhalter = "Besonders geprägt hat mich …"
+
+[[frage]]
+id = "more"
+teil = "Ausblick {nächstes_jahr}"
+frage = "Was willst du {nächstes_jahr} mehr tun, was weniger?"
+felder = ["Mehr", "Weniger"]
+platzhalter = ["Mehr Zeit draußen …", "Weniger am Handy …"]
+
+[[frage]]
+id = "learn"
+teil = "Ausblick {nächstes_jahr}"
+frage = "Was willst du lernen oder ausprobieren?"
+hinweis = "Eine Fähigkeit, ein Hobby, ein Abenteuer."
+platzhalter = "{nächstes_jahr} will ich …"
+
+[[frage]]
+id = "predictions"
+teil = "Zeitkapsel"
+zeitkapsel = true
+frage = "Drei Vorhersagen für {nächstes_jahr}"
+hinweis = "Was wird passieren? Du erfährst erst an Silvester {nächstes_jahr}, ob du recht hattest."
+felder = ["Für dich", "Für eure Gruppe", "Für die Welt"]
+platzhalter = ["Ich werde {nächstes_jahr} …", "Wir werden …", "{nächstes_jahr} wird die Welt …"]
+kurz = "Vorhersagen für {nächstes_jahr}"
+
+
+# --------------------------------------------------------------------------
+#  Bonusrunde (freiwillig)
+# --------------------------------------------------------------------------
+
+[[frage]]
+id = "words"
+bonus = true
+teil = "Bonusrunde"
+frage = "Beschreib dein Jahr in drei Wörtern."
+felder = ["Wort 1", "Wort 2", "Wort 3"]
+platzhalter = ["aufregend", "wild", "warm"]
+karte_oben = true
+
+[[frage]]
+id = "thanks"
+bonus = true
+teil = "Bonusrunde"
+frage = "Wem möchtest du Danke sagen?"
+hinweis = "Vielleicht sagst du es der Person heute noch."
+platzhalter = "Danke an …"
+
+[[frage]]
+id = "newpeople"
+bonus = true
+teil = "Bonusrunde"
+frage = "Wer ist neu in dein Leben gekommen?"
+platzhalter = "Neu dabei ist …"
+
+[[frage]]
+id = "moretime"
+bonus = true
+teil = "Bonusrunde"
+frage = "Mit wem willst du {nächstes_jahr} mehr Zeit verbringen?"
+platzhalter = "Mehr Zeit mit …"
+
+[[frage]]
+id = "fear"
+bonus = true
+teil = "Bonusrunde"
+frage = "Welches Ziel macht dir ein bisschen Angst?"
+hinweis = "Die guten Ziele kribbeln ein wenig."
+platzhalter = "Ein bisschen Angst macht mir …"
+
+[[frage]]
+id = "futureSay"
+bonus = true
+zeitkapsel = true
+teil = "Zeitkapsel"
+frage = "Was soll dein Ich an Silvester {nächstes_jahr} über das Jahr sagen?"
+hinweis = "Stell dir vor, du sitzt in einem Jahr wieder hier."
+platzhalter = "{nächstes_jahr} war das Jahr, in dem …"
+kurz = "Dein Satz für Silvester {nächstes_jahr}"
+
+[[frage]]
+id = "letter"
+bonus = true
+zeitkapsel = true
+lang = true
+teil = "Zeitkapsel"
+frage = "Brief an dein Zukunfts-Ich"
+hinweis = "Schreib dir selbst, was du in einem Jahr lesen möchtest."
+platzhalter = "Hallo du, …"
+kurz = "Brief an dich"
+
+[[frage]]
+id = "tips"
+bonus = true
+zeitkapsel = true
+teil = "Zeitkapsel"
+frage = "Wer von uns wird {nächstes_jahr} …?"
+hinweis = "Deine Tipps für die Gruppe. Aufgelöst wird an Silvester {nächstes_jahr}."
+felder = ["Tipp 1", "Tipp 2", "Tipp 3"]
+platzhalter = ["Wer zieht als Nächstes um? …", "Wer läuft einen Marathon? …", "Wer von uns …"]
+kurz = "Tipps für die Gruppe"
