@@ -13,59 +13,113 @@ const NEXT = YEAR + 1;
 const KEY = 'jahresrueckblick-v1';
 const MARK = 'jahresrueckblick:v1:';
 const QUARTERS = ['Jan–Mär', 'Apr–Jun', 'Jul–Sep', 'Okt–Dez'];
-const yr = s => String(s ?? '').replaceAll('{next}', NEXT).replaceAll('{year}', YEAR);
+const yr = (s, y = YEAR) => String(s ?? '').replaceAll('{nächstes_jahr}', y + 1).replaceAll('{jahr}', y).replaceAll('{next}', y + 1).replaceAll('{year}', y);
 
-// ---------- Fragen ----------
-const MAIN = [
-  { id: 'score', type: 'scale', part: 'Ankommen', q: 'Wie bewertest du dein Jahr von 1 bis 10?' },
-  { id: 'curve', type: 'curve', part: 'Ankommen', q: 'Wie ging es dir in jedem Quartal?', lead: 'Schieb die Regler, die Kurve zeichnet sich mit.' },
-  { id: 'moment', part: 'Rückblick', q: 'Was war dein schönster Moment?', lead: 'Denk an einen Tag, eine Begegnung oder ein Gefühl, das dieses Jahr besonders gemacht hat.', ph: 'Mein schönster Moment war …' },
-  { id: 'proud', part: 'Rückblick', q: 'Worauf bist du am meisten stolz?', lead: 'Groß oder klein, für alle sichtbar oder nur für dich.', ph: 'Ich bin stolz darauf, dass …' },
-  { id: 'first', part: 'Rückblick', q: 'Was hast du dieses Jahr zum ersten Mal gemacht?', lead: 'Ein Ort, eine Erfahrung, ein mutiger Moment.', ph: 'Zum ersten Mal habe ich …' },
-  { id: 'place', part: 'Rückblick', q: 'Welcher Ort war dein Ort des Jahres?', lead: 'Und warum gerade dieser?', ph: 'Mein Ort des Jahres war …' },
-  { id: 'challenge', part: 'Herausforderungen', q: 'Was war deine größte Herausforderung, und wie bist du damit umgegangen?', lead: 'Was war schwer, und was hat dir geholfen?', ph: 'Am schwersten war …' },
-  { id: 'decision', part: 'Herausforderungen', q: 'Welche Entscheidung hat dein Jahr am meisten geprägt?', lead: 'Vielleicht auch eine, die du bewusst nicht getroffen hast.', ph: 'Die Entscheidung, …' },
-  { id: 'learned', part: 'Herausforderungen', q: 'Was hast du dieses Jahr gelernt, über dich oder übers Leben, und was nimmst du mit?', lead: 'Eine Erkenntnis, die du nicht vergessen willst.', ph: 'Ich habe gelernt, dass …' },
-  { id: 'letgo', part: 'Herausforderungen', q: 'Was hast du losgelassen?', lead: 'Eine Gewohnheit, eine Sorge, eine Erwartung.', ph: 'Ich habe losgelassen …' },
-  { id: 'different', part: 'Herausforderungen', q: 'Was würdest du rückblickend anders machen?', lead: 'Ohne dich fertigzumachen: Was hättest du gern früher gewusst?', ph: 'Rückblickend würde ich …' },
-  { id: 'people', part: 'Menschen', q: 'Wer hat dein Jahr besonders geprägt?', lead: 'Und auf welche Weise?', ph: 'Besonders geprägt hat mich …' },
-  { id: 'more', type: 'fields', part: 'Ausblick {next}', q: 'Was willst du {next} mehr tun, was weniger?', fields: ['Mehr', 'Weniger'], ph: ['Mehr Zeit draußen …', 'Weniger am Handy …'] },
-  { id: 'learn', part: 'Ausblick {next}', q: 'Was willst du lernen oder ausprobieren?', lead: 'Eine Fähigkeit, ein Hobby, ein Abenteuer.', ph: '{next} will ich …' },
-];
-const Q15 = { id: 'predictions', type: 'fields', part: 'Zeitkapsel', sealed: true, q: 'Drei Vorhersagen für {next}', lead: 'Was wird passieren? Du erfährst erst an Silvester {next}, ob du recht hattest.', fields: ['Für dich', 'Für eure Gruppe', 'Für die Welt'], ph: ['Ich werde {next} …', 'Wir werden …', '{next} wird die Welt …'] };
-const BONUS_OPEN = [
-  { id: 'words', type: 'fields', part: 'Bonusrunde', q: 'Beschreib dein Jahr in drei Wörtern.', fields: ['Wort 1', 'Wort 2', 'Wort 3'], ph: ['aufregend', 'wild', 'warm'] },
-  { id: 'thanks', part: 'Bonusrunde', q: 'Wem möchtest du Danke sagen?', lead: 'Vielleicht sagst du es der Person heute noch.', ph: 'Danke an …' },
-  { id: 'newpeople', part: 'Bonusrunde', q: 'Wer ist neu in dein Leben gekommen?', ph: 'Neu dabei ist …' },
-  { id: 'moretime', part: 'Bonusrunde', q: 'Mit wem willst du {next} mehr Zeit verbringen?', ph: 'Mehr Zeit mit …' },
-  { id: 'fear', part: 'Bonusrunde', q: 'Welches Ziel macht dir ein bisschen Angst?', lead: 'Die guten Ziele kribbeln ein wenig.', ph: 'Ein bisschen Angst macht mir …' },
-];
-const BONUS_SEALED = [
-  { id: 'futureSay', part: 'Zeitkapsel', sealed: true, q: 'Was soll dein Ich an Silvester {next} über das Jahr sagen?', lead: 'Stell dir vor, du sitzt in einem Jahr wieder hier.', ph: '{next} war das Jahr, in dem …' },
-  { id: 'letter', part: 'Zeitkapsel', sealed: true, long: true, q: 'Brief an dein Zukunfts-Ich', lead: 'Schreib dir selbst, was du in einem Jahr lesen möchtest.', ph: 'Hallo du, …' },
-  { id: 'tips', type: 'fields', part: 'Zeitkapsel', sealed: true, q: 'Wer von uns wird {next} …?', lead: 'Deine Tipps für die Gruppe. Aufgelöst wird an Silvester {next}.', fields: ['Tipp 1', 'Tipp 2', 'Tipp 3'], ph: ['Wer zieht als Nächstes um? …', 'Wer läuft einen Marathon? …', 'Wer von uns …'] },
-];
-const ALL = [...MAIN, Q15, ...BONUS_OPEN, ...BONUS_SEALED];
-const byId = Object.fromEntries(ALL.map(q => [q.id, q]));
+// ---------- Fragen aus fragen.toml ----------
+let QS = [], MAIN = [], BONUS = [], byId = {}, SCALE = null, CURVE = null;
+const KEYS = ['id', 'frage', 'teil', 'hinweis', 'platzhalter', 'bonus', 'zeitkapsel', 'kurz', 'karte', 'karte_oben', 'lang', 'felder', 'art', 'beschriftung'];
+const ARTEN = { text: 'text', skala: 'scale', kurve: 'curve' };
 
-const fresh = () => ({ year: YEAR, step: 0, max: 0, name: '', bonus: null, sealed: false, prev: null, answers: { score: 7, curve: [5, 5, 5, 5] } });
+class ConfigError extends Error {}
+// Die häufigsten Fehlermeldungen des TOML-Parsers auf Deutsch
+const TOML_DE = [
+  [/control characters are not allowed in strings|unfinished string/, 'Ein Text ist nicht richtig geschlossen. Wahrscheinlich fehlt am Ende ein Anführungszeichen. Texte über mehrere Zeilen brauchen drei Anführungszeichen am Anfang und am Ende: """'],
+  [/invalid value/, 'Den Wert hinter dem = versteht die Seite nicht. Texte brauchen "Anführungszeichen", true und false nicht.'],
+  [/must be followed by an end-of-line/, 'Pro Zeile nur ein Eintrag. Steht im Text vielleicht ein Anführungszeichen? Dann so schreiben: \\" oder „deutsche Anführungszeichen“ benutzen.'],
+  [/cannot find end of key/, 'Es fehlt das = zwischen Name und Wert.'],
+  [/redefine an already defined value/, 'Ein Eintrag steht in derselben Frage doppelt.'],
+  [/expected comma or end of structure|unfinished array/, 'In einer Liste fehlt ein Komma oder die schließende Klammer ].'],
+  [/table array declaration|unfinished table/, '[[frage]] ist nicht richtig geschrieben.'],
+  [/character in key|empty bare key|unexpected end of key/, 'Der Name vor dem = ist nicht erlaubt. Nur Buchstaben ohne Umlaute, Zahlen und _ verwenden.'],
+  [/escape/, 'Im Text steht ein Backslash (\\). Entweder weglassen oder doppelt schreiben: \\\\'],
+];
+function parseQuestions(text) {
+  let doc;
+  try { doc = TOML.parse(text); } catch (e) {
+    const raw = String(e.message || e).split('\n')[0].replace(/^Invalid TOML document:\s*/, '');
+    const why = TOML_DE.find(([re]) => re.test(raw))?.[1] || raw;
+    throw new ConfigError(e.line ? `Zeile ${e.line}: ${why}` : why);
+  }
+  const list = doc.frage;
+  if (!Array.isArray(list) || !list.length) throw new ConfigError('Keine Fragen gefunden. Jede Frage beginnt mit [[frage]].');
+  const seen = new Set();
+  return list.map((f, i) => {
+    const where = `Frage ${i + 1}${f.id ? ` („${f.id}“)` : ''}`;
+    const fail = msg => { throw new ConfigError(`${where}: ${msg}`); };
+    const str = k => { if (f[k] != null && typeof f[k] !== 'string') fail(`${k} muss ein Text in "Anführungszeichen" sein.`); return f[k]; };
+    const bool = k => { if (f[k] != null && typeof f[k] !== 'boolean') fail(`${k} muss true oder false sein (ohne Anführungszeichen).`); return !!f[k]; };
+    for (const k of Object.keys(f)) if (!KEYS.includes(k)) fail(`Unbekannter Eintrag „${k}“. Tippfehler?`);
+    if (!str('id')) fail('id fehlt.');
+    if (!/^[A-Za-z0-9_-]+$/.test(f.id)) fail('id darf nur Buchstaben, Zahlen, - und _ enthalten, keine Leerzeichen oder Umlaute.');
+    if (seen.has(f.id)) fail(`Die id „${f.id}“ gibt es schon weiter oben. Jede Frage braucht eine eigene.`);
+    seen.add(f.id);
+    if (!str('frage')) fail('frage fehlt.');
+    const art = str('art') || 'text';
+    if (!ARTEN[art]) fail(`art = "${art}" gibt es nicht. Möglich sind "skala" und "kurve".`);
+    const q = { id: f.id, q: f.frage, part: str('teil') || '', lead: str('hinweis'), short: str('kurz'), cardTitle: str('karte'),
+      top: bool('karte_oben'), long: bool('lang'), bonus: bool('bonus'), sealed: bool('zeitkapsel'), type: ARTEN[art] };
+    const strList = k => { if (!Array.isArray(f[k]) || f[k].some(x => typeof x !== 'string')) fail(`${k} muss eine Liste sein, z. B. ["A", "B"].`); return f[k]; };
+    if (f.felder != null) {
+      if (q.type !== 'text') fail('felder geht nicht zusammen mit art = "skala" oder "kurve".');
+      q.type = 'fields';
+      q.fields = strList('felder');
+      if (!q.fields.length) fail('felder ist leer.');
+      const ph = f.platzhalter == null ? [] : typeof f.platzhalter === 'string' ? [f.platzhalter] : strList('platzhalter');
+      q.ph = q.fields.map((_, j) => ph[j] || '');
+    } else {
+      if (Array.isArray(f.platzhalter)) fail('platzhalter ist nur bei felder eine Liste. Hier reicht ein einzelner Text.');
+      q.ph = str('platzhalter') || '';
+    }
+    if (q.type === 'scale') q.labels = f.beschriftung == null ? ['zum Vergessen', 'legendär'] : strList('beschriftung');
+    else if (f.beschriftung != null) fail('beschriftung gibt es nur bei art = "skala".');
+    if (q.sealed && (q.type === 'scale' || q.type === 'curve')) fail('Skala und Kurve können nicht in die Zeitkapsel.');
+    return q;
+  });
+}
+
+function useQuestions(list) {
+  QS = list;
+  byId = Object.fromEntries(QS.map(q => [q.id, q]));
+  MAIN = QS.filter(q => !q.bonus);
+  BONUS = QS.filter(q => q.bonus);
+  SCALE = QS.find(q => q.type === 'scale') || null;
+  CURVE = QS.find(q => q.type === 'curve') || null;
+}
+
+async function loadQuestions() {
+  let res;
+  try { res = await fetch('fragen.toml', { cache: 'no-cache' }); } catch (e) { res = null; }
+  if (!res || !res.ok) throw new ConfigError('Die Datei fragen.toml wurde nicht gefunden.');
+  useQuestions(parseQuestions(await res.text()));
+}
+
+const startAnswers = () => Object.fromEntries(QS.filter(q => q.type === 'scale' || q.type === 'curve').map(q => [q.id, q.type === 'scale' ? 7 : [5, 5, 5, 5]]));
+const fresh = () => ({ year: YEAR, step: 0, max: 0, name: '', bonus: null, sealed: false, prev: null, answers: startAnswers() });
 let state = fresh(), mode = 'flow', opened = null, busy = false;
 const card = $('#card');
 
 const ans = q => state.answers[q.id] ?? (q.fields ? q.fields.map(() => '') : '');
 const filled = (q, a) => q.type === 'scale' || q.type === 'curve' || (Array.isArray(a) ? a.some(x => String(x).trim()) : String(a ?? '').trim() !== '');
 
+// Reihenfolge: offene Hauptfragen, Bonus-Frage, offene Bonusfragen, dann alles für die Zeitkapsel
+const ordered = list => [...list.filter(q => !q.sealed), ...list.filter(q => q.sealed)];
 function steps() {
-  const list = [{ type: 'intro' }];
-  MAIN.forEach((q, i) => list.push({ type: 'q', q, label: `Frage ${i + 1} von 15`, nr: i + 1, of: 15 }));
-  list.push({ type: 'bonusAsk' });
-  if (state.bonus) BONUS_OPEN.forEach((q, i) => list.push({ type: 'q', q, label: `Bonus ${i + 1} von 8`, nr: i + 1, of: 8 }));
-  list.push({ type: 'q', q: Q15, label: 'Frage 15 von 15', nr: 15, of: 15 });
-  if (state.bonus) BONUS_SEALED.forEach((q, i) => list.push({ type: 'q', q, label: `Bonus ${i + 6} von 8`, nr: i + 6, of: 8 }));
+  const list = [{ type: 'intro' }], main = ordered(MAIN), bonus = state.bonus ? ordered(BONUS) : [];
+  const add = (q, kind, arr) => list.push({ type: 'q', q, label: `${kind} ${arr.indexOf(q) + 1} von ${arr.length}`, nr: arr.indexOf(q) + 1, of: arr.length });
+  main.filter(q => !q.sealed).forEach(q => add(q, 'Frage', main));
+  if (BONUS.length) list.push({ type: 'bonusAsk' });
+  bonus.filter(q => !q.sealed).forEach(q => add(q, 'Bonus', bonus));
+  main.filter(q => q.sealed).forEach(q => add(q, 'Frage', main));
+  bonus.filter(q => q.sealed).forEach(q => add(q, 'Bonus', bonus));
   list.push({ type: 'seal' }, { type: 'card' });
   return list;
 }
-const flowQuestions = () => [...MAIN, ...(state.bonus ? BONUS_OPEN : []), Q15, ...(state.bonus ? BONUS_SEALED : [])];
+const flowQuestions = () => steps().filter(st => st.q).map(st => st.q);
+
+// Zahlen als Wort, wie man sie in einem Satz schreibt
+const ZAHL = ['Keine', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn', 'Elf', 'Zwölf'];
+const zahl = n => ZAHL[n] || String(n);
+const dauer = n => { const m = Math.max(5, Math.round(n * 2 / 5) * 5); return m === 30 ? 'etwa eine halbe Stunde' : m === 60 ? 'etwa eine Stunde' : `etwa ${m} Minuten`; };
 
 // ---------- Siegel, Stempel, Umschlag ----------
 const wax = cls => {
@@ -98,12 +152,17 @@ const envelope = (lines, cls, caption) => `<div class="sealing ${cls}" id="seali
   <p class="seal-caption">${caption}</p>
 </div>`;
 
-// Was auf dem Briefbogen steht: die Vorhersagen und Stichworte zum Rest
+// Was auf dem Briefbogen steht: die Antworten aus den Feldern im Hauptteil, für den Rest eine Überschrift
+const heading = (q, y = YEAR) => yr(q.short || q.q, y);
 function capsuleLines(s) {
-  const lines = (s.predictions || []).map(x => String(x).trim()).filter(Boolean);
-  if (String(s.futureSay || '').trim()) lines.push('Was ich in einem Jahr sagen will');
-  if (String(s.letter || '').trim()) lines.push('Ein Brief an mich');
-  if ((s.tips || []).some(x => String(x).trim())) lines.push('Meine Tipps für die Gruppe');
+  const vals = [], labels = [];
+  for (const [id, a] of Object.entries(s)) {
+    const q = byId[id];
+    if (!q || !filled(q, a)) continue;
+    if (q.type === 'fields' && !q.bonus) vals.push(...a.map(x => String(x).trim()).filter(Boolean));
+    else labels.push(heading(q));
+  }
+  const lines = [...vals, ...labels];
   return lines.length ? lines.slice(0, 5) : ['…', '…', '…'];
 }
 const secretNow = () => Object.fromEntries(flowQuestions().filter(q => q.sealed).map(q => [q.id, ans(q)]));
@@ -119,8 +178,8 @@ function prevBlock(q) {
   const p = state.prev;
   if (!p || q.sealed || p.answers?.[q.id] == null) return '';
   const v = p.answers[q.id];
-  const text = q.type === 'curve' ? v.map((x, i) => `${QUARTERS[i]}: ${x}`).join(' · ')
-    : q.id === 'more' ? `Mehr: ${v[0] || '–'} · Weniger: ${v[1] || '–'}`
+  const text = q.type === 'curve' && Array.isArray(v) ? v.map((x, i) => `${QUARTERS[i]}: ${x}`).join(' · ')
+    : q.type === 'fields' && Array.isArray(v) ? q.fields.map((f, i) => `${f}: ${String(v[i] ?? '').trim() || '–'}`).join(' · ')
     : Array.isArray(v) ? v.filter(x => String(x).trim()).join(' · ') : String(v);
   if (!String(text).trim()) return '';
   return `<details class="prev"><summary>Deine Antwort von ${p.year}</summary><p>${esc(text)}</p></details>`;
@@ -130,20 +189,29 @@ function qView(st) {
   const q = st.q, a = ans(q), title = yr(q.q);
   let body;
   if (q.type === 'scale') body = `<div class="big" id="scoreOut">${a}</div>
-    <input type="range" data-id="score" min="1" max="10" value="${a}" aria-label="${esc(title)}">
-    <div class="scale-labels"><span>1 · zum Vergessen</span><span>10 · legendär</span></div>`;
+    <input type="range" data-id="${q.id}" min="1" max="10" value="${a}" aria-label="${esc(title)}">
+    <div class="scale-labels"><span>1${q.labels[0] ? ` · ${esc(q.labels[0])}` : ''}</span><span>10${q.labels[1] ? ` · ${esc(q.labels[1])}` : ''}</span></div>`;
   else if (q.type === 'curve') body = `<svg class="curve" id="curve" role="img" aria-label="Stimmungskurve über das Jahr"></svg>
-    <div class="quarters">${QUARTERS.map((m, i) => `<label class="quarter"><span>${m}</span><input type="range" min="1" max="10" data-id="curve" data-i="${i}" value="${a[i]}"><output id="qo${i}">${a[i]}</output></label>`).join('')}</div>
-    ${state.prev?.answers?.curve ? `<p class="legend"><i></i>${YEAR}<i class="d"></i>${state.prev.year}</p>` : ''}`;
-  else if (q.type === 'fields') body = `<div class="fields">${q.fields.map((f, i) => `<label class="f"><span>${f}</span><input type="text" data-id="${q.id}" data-i="${i}" value="${esc(a[i])}" placeholder="${esc(yr(q.ph[i]))}" maxlength="240"></label>`).join('')}</div>`;
+    <div class="quarters">${QUARTERS.map((m, i) => `<label class="quarter"><span>${m}</span><input type="range" min="1" max="10" data-id="${q.id}" data-i="${i}" value="${a[i]}"><output id="qo${i}">${a[i]}</output></label>`).join('')}</div>
+    ${prevCurve() ? `<p class="legend"><i></i>${YEAR}<i class="d"></i>${state.prev.year}</p>` : ''}`;
+  else if (q.type === 'fields') body = `<div class="fields">${q.fields.map((f, i) => `<label class="f"><span>${esc(f)}</span><input type="text" data-id="${q.id}" data-i="${i}" value="${esc(a[i])}" placeholder="${esc(yr(q.ph[i]))}" maxlength="240"></label>`).join('')}</div>`;
   else body = `<textarea data-id="${q.id}"${q.long ? ' class="long"' : ''} aria-label="${esc(title)}" placeholder="${esc(yr(q.ph))}">${esc(a)}</textarea>`;
   return `${head(st)}<h2>${esc(title)}</h2>${q.lead ? `<p class="lead">${esc(yr(q.lead))}</p>` : ''}
     ${q.sealed ? `<p class="badge">${wax('wax tiny')}<span>Kommt in die Zeitkapsel</span></p>` : ''}${body}${prevBlock(q)}${nav()}`;
 }
 
+const prevCurve = () => CURVE && Array.isArray(state.prev?.answers?.[CURVE.id]) ? state.prev.answers[CURVE.id] : null;
+const topWords = () => flowQuestions().filter(q => q.top && !q.sealed).flatMap(q => { const a = ans(q); return (Array.isArray(a) ? a : [a]).map(x => String(x).trim()).filter(Boolean); });
+function bonusLead() {
+  const n = BONUS.length, k = BONUS.filter(q => q.sealed).length;
+  let t = `${zahl(n)} weitere ${n === 1 ? 'Frage' : 'Fragen'}, ${dauer(n)}.`;
+  if (k) t += k === n ? ` ${n === 1 ? 'Sie kommt' : 'Alle kommen'} mit in die Zeitkapsel.` : ` ${zahl(k)} davon ${k === 1 ? 'kommt' : 'kommen'} mit in die Zeitkapsel.`;
+  return t;
+}
+
 const views = {
   intro: () => `<p class="hint">Silvester ${YEAR}</p><h1>Dein Jahr ${YEAR}</h1>
-    <p class="lead">15 Fragen, etwa eine halbe Stunde, danach eine freiwillige Bonusrunde. Nimm dir Zeit, es gibt keine falschen Antworten. Am Ende bekommst du deine Jahreskarte als PDF, und ein Teil davon bleibt bis Silvester ${NEXT} versiegelt.</p>
+    <p class="lead">${MAIN.length} ${MAIN.length === 1 ? 'Frage' : 'Fragen'}, ${dauer(MAIN.length)}${BONUS.length ? ', danach eine freiwillige Bonusrunde' : ''}. Nimm dir Zeit, es gibt keine falschen Antworten. Am Ende bekommst du deine Jahreskarte als PDF${QS.some(q => q.sealed) ? `, und ein Teil davon bleibt bis Silvester ${NEXT} versiegelt` : ''}.</p>
     <label class="f"><span>Wie heißt du?</span><input type="text" id="name" data-name value="${esc(state.name)}" placeholder="Dein Name" autocomplete="given-name" maxlength="60"></label>
     <div class="nav">${state.max > 0
       ? `<button class="btn ghost" type="button" data-act="reset">Neu anfangen</button><button class="btn" type="button" data-act="resume">Weitermachen</button>`
@@ -156,7 +224,7 @@ const views = {
 
   bonusAsk: () => `<div class="meta"><span>Bonusrunde</span><span>freiwillig</span></div>
     <h2>Lust auf ein paar Fragen mehr?</h2>
-    <p class="lead">Acht weitere Fragen, etwa 10 bis 15 Minuten. Drei davon kommen mit in die Zeitkapsel, darunter ein Brief an dein Zukunfts-Ich.</p>
+    <p class="lead">${bonusLead()}</p>
     <div class="choice"><button class="btn" type="button" data-act="bonus-yes">Bonusrunde starten</button>
       <button class="btn ghost" type="button" data-act="bonus-no">Überspringen, weiter zur Zeitkapsel</button></div>
     <div class="nav"><button class="btn ghost" type="button" data-act="prev">Zurück</button></div>`,
@@ -169,13 +237,13 @@ const views = {
 
   card: () => {
     const a = state.answers, p = state.prev?.answers ? state.prev : null;
-    const words = (a.words || []).filter(w => String(w).trim());
-    const hl = [['moment', 'Schönster Moment'], ['proud', 'Am meisten stolz'], ['place', 'Ort des Jahres']].filter(([id]) => String(a[id] || '').trim());
+    const words = topWords();
+    const hl = flowQuestions().filter(q => q.cardTitle && !q.sealed && filled(q, ans(q)));
     return `<p class="hint">Silvester ${YEAR}${state.name.trim() ? ` · ${esc(state.name.trim())}` : ''}</p><h1>Deine Jahreskarte</h1>
     ${words.length ? `<p class="words">${words.map(esc).join(' · ')}</p>` : ''}
-    <div class="stats"><div class="score">${a.score}<small>/10</small>${p?.answers.score ? `<span class="was">${p.year}: ${p.answers.score}/10</span>` : ''}</div>
-      <div><svg class="curve small" id="curve" role="img" aria-label="Stimmungskurve über das Jahr"></svg>${p?.answers.curve ? `<p class="legend"><i></i>${YEAR}<i class="d"></i>${p.year}</p>` : ''}</div></div>
-    ${hl.map(([id, t]) => `<h3>${t}</h3><blockquote>${esc(a[id])}</blockquote>`).join('')}
+    ${SCALE || CURVE ? `<div class="stats${SCALE && CURVE ? '' : ' one'}">${SCALE ? `<div class="score">${a[SCALE.id]}<small>/10</small>${p?.answers[SCALE.id] ? `<span class="was">${p.year}: ${p.answers[SCALE.id]}/10</span>` : ''}</div>` : ''}
+      ${CURVE ? `<div><svg class="curve small" id="curve" role="img" aria-label="Stimmungskurve über das Jahr"></svg>${prevCurve() ? `<p class="legend"><i></i>${YEAR}<i class="d"></i>${p.year}</p>` : ''}</div>` : ''}</div>` : ''}
+    ${hl.map(q => `<h3>${esc(yr(q.cardTitle))}</h3><blockquote>${esc(answerText(q, ans(q)).replace(/\n/g, ' · '))}</blockquote>`).join('')}
     <div class="seal-row">${wax('wax mini')}<span>${state.sealed ? `Zeitkapsel versiegelt bis 31.12.${NEXT}` : 'Zeitkapsel noch nicht versiegelt'}</span></div>
     <div class="nav">${state.sealed
       ? `<button class="btn ghost" type="button" data-act="edit">Antworten ansehen</button><button class="btn" type="button" data-act="pdf">PDF herunterladen</button>`
@@ -203,15 +271,22 @@ function openView() {
     <p class="error" id="err" hidden></p>`;
 }
 
+const META = '@fragen';
 function openedHtml(s, y) {
-  const list = arr => (arr || []).filter(x => String(x).trim());
-  const preds = list(s.predictions), tips = list(s.tips);
+  const meta = s[META] || {};
   const items = arr => `<ul class="preds">${arr.map(p => `<li><span>${esc(p)}</span><button class="tick" type="button" data-tick aria-pressed="false">Eingetroffen?</button></li>`).join('')}</ul>`;
   let h = '';
-  if (preds.length) h += `<h3>Vorhersagen für ${y + 1}</h3>${items(preds)}`;
-  if (String(s.futureSay || '').trim()) h += `<h3>Was du an Silvester ${y + 1} über das Jahr sagen wolltest</h3><blockquote>${esc(s.futureSay)}</blockquote>`;
-  if (String(s.letter || '').trim()) h += `<h3>Brief an dich</h3><div class="paper">${esc(s.letter)}</div>`;
-  if (tips.length) h += `<h3>Tipps für die Gruppe</h3>${items(tips)}`;
+  for (const [id, a] of Object.entries(s)) {
+    if (id === META) continue;
+    const q = byId[id], m = meta[id] || {};
+    const title = esc(m.h || (q ? heading(q, y) : 'Noch eine Antwort'));
+    if (Array.isArray(a)) {
+      const l = a.map(x => String(x).trim()).filter(Boolean);
+      if (l.length) h += `<h3>${title}</h3>${items(l)}`;
+    } else if (String(a ?? '').trim()) {
+      h += (m.l ?? q?.long) ? `<h3>${title}</h3><div class="paper">${esc(a)}</div>` : `<h3>${title}</h3><blockquote>${esc(a)}</blockquote>`;
+    }
+  }
   return h || '<p class="lead">Die Zeitkapsel ist leer.</p>';
 }
 
@@ -222,6 +297,7 @@ const demoData = () => ({
     futureSay: 'Es war ein mutiges Jahr, und ich bin drangeblieben.',
     letter: 'Hallo du,\nwenn du das liest, ist ein Jahr vergangen. Ich hoffe, du hast öfter Ja gesagt, wenn es sich gut angefühlt hat, und Nein, wenn nicht.\n\nBis bald,\ndein Ich von damals',
     tips: ['Wer zieht als Nächstes um? Lena', 'Wer lernt ein Instrument? Jonas', ''],
+    [META]: { predictions: { h: `Vorhersagen für ${YEAR}` }, futureSay: { h: `Dein Satz für Silvester ${YEAR}` }, letter: { h: 'Brief an dich', l: true }, tips: { h: 'Tipps für die Gruppe' } },
   },
 });
 
@@ -246,7 +322,7 @@ function drawCurve(svg, vals, prev) {
     <path class="line" d="${d}"/>
     ${P.map((p, i) => `<circle class="dot" cx="${p[0]}" cy="${p[1]}" r="5"/><text x="${p[0]}" y="${p[1] - 12}" text-anchor="middle">${vals[i]}</text><text class="l" x="${p[0]}" y="${H - 8}" text-anchor="middle">${QUARTERS[i]}</text>`).join('')}`;
 }
-const redrawCurve = () => { const svg = $('#curve'); if (svg) drawCurve(svg, state.answers.curve, state.prev?.answers?.curve || null); };
+const redrawCurve = () => { const svg = $('#curve'); if (svg && CURVE) drawCurve(svg, ans(CURVE), prevCurve()); };
 
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
@@ -289,7 +365,7 @@ function act(a) {
       break;
     }
     case 'seal': return sealUp();
-    case 'unseal': state.sealed = false; state.step = list.findIndex(s => s.q?.id === 'predictions'); break;
+    case 'unseal': state.sealed = false; state.step = Math.max(0, list.findIndex(s => s.q?.sealed)); break;
     case 'toseal': state.step = list.findIndex(s => s.type === 'seal'); break;
     case 'edit': state.step = 1; break;
     case 'pdf': return downloadPdf();
@@ -420,12 +496,13 @@ const loadPdf = () => pdfLib ||= new Promise((res, rej) => {
 });
 
 async function buildData() {
-  const open = { score: state.answers.score, curve: state.answers.curve }, secret = {};
+  const open = {}, secret = {}, meta = {};
   for (const q of flowQuestions()) {
     const a = ans(q);
-    if (q.sealed) secret[q.id] = a;
+    if (q.sealed) { secret[q.id] = a; meta[q.id] = q.long ? { h: heading(q), l: true } : { h: heading(q) }; }
     else if (filled(q, a)) open[q.id] = a;
   }
+  secret[META] = meta;
   return { app: 'jahresrueckblick', v: 1, year: YEAR, name: state.name.trim(), created: new Date().toISOString(), bonus: !!state.bonus, answers: open, sealed: await sealData(secret) };
 }
 
@@ -456,7 +533,7 @@ function wrap(text, font, size, w) {
 }
 
 function answerText(q, a) {
-  if (q.id === 'more') return `Mehr: ${String(a[0] || '').trim() || '–'}\nWeniger: ${String(a[1] || '').trim() || '–'}`;
+  if (q.type === 'fields' && Array.isArray(a)) return q.fields.map((f, i) => `${f}: ${String(a[i] ?? '').trim() || '–'}`).join('\n');
   if (Array.isArray(a)) return a.filter(x => String(x).trim()).join('  ·  ');
   return String(a);
 }
@@ -510,41 +587,46 @@ async function makePdf() {
   page.drawText(`${name ? `von ${name} · ` : ''}erstellt am ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`, { x: M, y, size: 11, font: F.sans, color: C.muted });
 
   // Bewertung und Stimmungskurve
-  y -= 40;
-  const a = state.answers, top = y, h = 120;
-  page.drawText(String(a.score), { x: M, y: top - 70, size: 76, font: F.serif, color: C.gold });
-  page.drawText('/10', { x: M + F.serif.widthOfTextAtSize(String(a.score), 76) + 6, y: top - 70, size: 18, font: F.sans, color: C.muted });
-  page.drawText('Mein Jahr', { x: M, y: top - 96, size: 10, font: F.sans, color: C.muted });
-  const cx0 = M + 170, cw = PW - M - cx0, base = top - h + 22, ch = h - 50;
-  const pt = (v, i) => ({ x: cx0 + 14 + i * (cw - 28) / 3, y: base + (v - 1) / 9 * ch });
-  page.drawLine({ start: { x: cx0, y: base }, end: { x: PW - M, y: base }, thickness: .5, color: C.muted, opacity: .5 });
-  const pc = state.prev?.answers?.curve;
-  if (pc) for (let i = 0; i < 3; i++) page.drawLine({ start: pt(pc[i], i), end: pt(pc[i + 1], i + 1), thickness: 1.5, color: C.muted, dashArray: [4, 3], opacity: .8 });
-  for (let i = 0; i < 3; i++) page.drawLine({ start: pt(a.curve[i], i), end: pt(a.curve[i + 1], i + 1), thickness: 2.5, color: C.gold });
-  a.curve.forEach((v, i) => {
-    const p = pt(v, i);
-    page.drawCircle({ x: p.x, y: p.y, size: 4, color: C.gold });
-    page.drawText(String(v), { x: p.x - F.bold.widthOfTextAtSize(String(v), 10) / 2, y: p.y + 9, size: 10, font: F.bold, color: C.ink });
-    const lab = clean(QUARTERS[i]);
-    page.drawText(lab, { x: p.x - F.sans.widthOfTextAtSize(lab, 9) / 2, y: base - 15, size: 9, font: F.sans, color: C.muted });
-  });
-  if (pc) page.drawText(`gestrichelt: ${state.prev.year}`, { x: PW - M - F.sans.widthOfTextAtSize(`gestrichelt: ${state.prev.year}`, 8.5), y: top + 4, size: 8.5, font: F.sans, color: C.muted });
-  y = top - h - 10;
+  const a = state.answers;
+  if (SCALE || CURVE) {
+    y -= 40;
+    const top = y, h = 120;
+    if (SCALE) {
+      const sc = String(a[SCALE.id]);
+      page.drawText(sc, { x: M, y: top - 70, size: 76, font: F.serif, color: C.gold });
+      page.drawText('/10', { x: M + F.serif.widthOfTextAtSize(sc, 76) + 6, y: top - 70, size: 18, font: F.sans, color: C.muted });
+      page.drawText('Mein Jahr', { x: M, y: top - 96, size: 10, font: F.sans, color: C.muted });
+    }
+    if (CURVE) {
+      const cv = ans(CURVE), cx0 = SCALE ? M + 170 : M, cw = PW - M - cx0, base = top - h + 22, ch = h - 50;
+      const pt = (v, i) => ({ x: cx0 + 14 + i * (cw - 28) / 3, y: base + (v - 1) / 9 * ch });
+      page.drawLine({ start: { x: cx0, y: base }, end: { x: PW - M, y: base }, thickness: .5, color: C.muted, opacity: .5 });
+      const pc = prevCurve();
+      if (pc) for (let i = 0; i < 3; i++) page.drawLine({ start: pt(pc[i], i), end: pt(pc[i + 1], i + 1), thickness: 1.5, color: C.muted, dashArray: [4, 3], opacity: .8 });
+      for (let i = 0; i < 3; i++) page.drawLine({ start: pt(cv[i], i), end: pt(cv[i + 1], i + 1), thickness: 2.5, color: C.gold });
+      cv.forEach((v, i) => {
+        const p = pt(v, i);
+        page.drawCircle({ x: p.x, y: p.y, size: 4, color: C.gold });
+        page.drawText(String(v), { x: p.x - F.bold.widthOfTextAtSize(String(v), 10) / 2, y: p.y + 9, size: 10, font: F.bold, color: C.ink });
+        const lab = clean(QUARTERS[i]);
+        page.drawText(lab, { x: p.x - F.sans.widthOfTextAtSize(lab, 9) / 2, y: base - 15, size: 9, font: F.sans, color: C.muted });
+      });
+      if (pc) page.drawText(`gestrichelt: ${state.prev.year}`, { x: PW - M - F.sans.widthOfTextAtSize(`gestrichelt: ${state.prev.year}`, 8.5), y: top + 4, size: 8.5, font: F.sans, color: C.muted });
+    }
+    y = top - h - 10;
+  }
 
-  if (state.bonus) {
-    const w = (a.words || []).filter(x => String(x).trim());
-    if (w.length) { y -= 10; block(w.join('  ·  '), F.serif, 20, C.gold, 26); }
+  const w = topWords();
+  if (w.length) { y -= 10; block(w.join('  ·  '), F.serif, 20, C.gold, 26); }
+  // alle offenen Antworten, nach Teil sortiert
+  const groups = new Map();
+  for (const q of flowQuestions()) {
+    if (q.sealed || q.top || q.type === 'scale' || q.type === 'curve' || !filled(q, ans(q))) continue;
+    const part = yr(q.part) || 'Weitere Fragen';
+    if (!groups.has(part)) groups.set(part, []);
+    groups.get(part).push(q);
   }
-  for (const part of ['Rückblick', 'Herausforderungen', 'Menschen', 'Ausblick {next}']) {
-    const qs = MAIN.filter(q => q.part === part && filled(q, ans(q)));
-    if (!qs.length) continue;
-    section(yr(part));
-    qs.forEach(qa);
-  }
-  if (state.bonus && BONUS_OPEN.some(q => q.id !== 'words' && filled(q, ans(q)))) {
-    section('Bonusrunde');
-    BONUS_OPEN.filter(q => q.id !== 'words').forEach(qa);
-  }
+  for (const [part, qs] of groups) { section(part); qs.forEach(qa); }
 
   // Zeitkapsel mit gezeichnetem Siegel
   ensure(170); y -= 40;
@@ -627,8 +709,8 @@ card.addEventListener('input', e => {
     arr[+t.dataset.i] = val;
     state.answers[id] = arr;
   } else state.answers[id] = val;
-  if (id === 'score') $('#scoreOut').textContent = t.value;
-  if (id === 'curve') { $('#qo' + t.dataset.i).textContent = t.value; redrawCurve(); }
+  if (q.type === 'scale') $('#scoreOut').textContent = t.value;
+  if (q.type === 'curve') { $('#qo' + t.dataset.i).textContent = t.value; redrawCurve(); }
   if (q.sealed) state.sealed = false;
   save();
 });
@@ -872,9 +954,20 @@ const sky = (() => {
 new ResizeObserver(redrawCurve).observe(card);
 
 // ---------- Start ----------
-function boot(d) {
+function configError(err) {
+  console.error(err);
+  const msg = err instanceof ConfigError ? err.message : 'Unbekannter Fehler beim Laden der Fragen.';
+  card.innerHTML = `<p class="hint">Hoppla</p><h1>Die Fragen lassen sich nicht laden</h1>
+    <p class="lead">In der Datei <strong>fragen.toml</strong> stimmt etwas nicht:</p>
+    <p class="error">${esc(msg)}</p>
+    <p class="hint">Schau dir die genannte Stelle an, speichere die Datei und lade die Seite neu. Wie eine Frage aufgebaut ist, steht im README.</p>`;
+}
+
+async function boot(d) {
+  try { await loadQuestions(); } catch (err) { return configError(err); }
   let s = d && d.answers ? d : null;
   if (!s) try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  state = fresh();
   if (s && s.answers) {
     const f = fresh();
     if (s.year === YEAR) state = { ...f, ...s, answers: { ...f.answers, ...s.answers } };
