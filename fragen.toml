@@ -1,65 +1,14 @@
-# ==========================================================================
-#  Fragen für den Jahresrückblick
-# ==========================================================================
+# Die Fragen für den Jahresrückblick, in der Reihenfolge, in der sie kommen.
 #
-#  Diese Datei bestimmt, welche Fragen auf der Seite gestellt werden.
-#  Ändern, speichern, fertig. Die Seite liest sie beim Öffnen neu ein.
-#  (Auf GitHub Pages kann es ein paar Minuten dauern, bis die neue Version da ist.)
-#
-#  Jede Frage beginnt mit  [[frage]]  und hat darunter ein paar Einträge.
-#  Die Reihenfolge in dieser Datei ist die Reihenfolge auf der Seite.
-#
-#  Grundregeln:
-#   - Texte stehen immer in "Anführungszeichen".
-#   - Anführungszeichen IM Text: „deutsche“ nehmen, die stören nicht.
-#   - Text über mehrere Zeilen: mit drei Anführungszeichen anfangen und aufhören,
-#       hinweis = """Erste Zeile
-#       zweite Zeile"""
-#   - Zeilen mit # am Anfang sind Kommentare und werden ignoriert.
-#   - {jahr} wird zum aktuellen Jahr (z. B. 2026), {nächstes_jahr} zum
-#     nächsten (z. B. 2027).
-#   - Wenn etwas kaputt ist, zeigt die Seite an, in welcher Zeile der Fehler steckt.
-#
-#  Was eine Frage haben kann:
-#
-#   id = "moment"        Pflicht. Ein kurzer Name ohne Leerzeichen, nur für die
-#                        Technik. NIE ÄNDERN, wenn die Frage schon mal benutzt
-#                        wurde, sonst findet die Seite die Antworten vom Vorjahr
-#                        nicht mehr. Für neue Fragen einfach ein neues Wort nehmen.
-#   frage = "…"          Pflicht. Die Frage selbst.
-#   teil = "…"           Überschrift oben rechts auf der Karte, z. B. "Rückblick".
-#                        Im PDF werden Fragen mit gleichem Teil zusammen aufgelistet.
-#   hinweis = "…"        Kleiner Text unter der Frage.
-#   platzhalter = "…"    Grauer Beispieltext im leeren Antwortfeld.
-#
-#   bonus = true         Die Frage gehört zur freiwilligen Bonusrunde.
-#   zeitkapsel = true    Die Antwort wird versiegelt und lässt sich erst an
-#                        Silvester {nächstes_jahr} wieder öffnen.
-#   kurz = "…"           Nur für Zeitkapsel-Fragen: Überschrift beim Öffnen
-#                        nächstes Jahr, z. B. "Brief an dich".
-#   karte = "…"          Die Antwort erscheint auf der Jahreskarte am Ende,
-#                        mit diesem Text als Überschrift.
-#   karte_oben = true    Die Antwort steht groß ganz oben auf der Jahreskarte
-#                        (gedacht für die drei Wörter).
-#
-#  Antwortarten (Standard ist ein normales Textfeld):
-#
-#   lang = true          Extra großes Textfeld, z. B. für einen Brief.
-#   felder = ["Mehr", "Weniger"]
-#                        Mehrere kleine Felder statt einem großen.
-#                        platzhalter ist dann auch eine Liste:
-#                        platzhalter = ["Mehr Zeit draußen …", "Weniger am Handy …"]
-#   art = "skala"        Schieberegler von 1 bis 10.
-#                        Dazu optional: beschriftung = ["zum Vergessen", "legendär"]
-#   art = "kurve"        Vier Regler (ein Quartal je Regler), die eine Kurve zeichnen.
-#
-# ==========================================================================
+# Neue Frage: einen Block kopieren und die Texte in den "Anführungszeichen" ändern.
+# Die id ist nur für die Technik: bei neuen Fragen ein neues Wort ohne Leerzeichen,
+# bei alten Fragen nie ändern (sonst fehlt nächstes Jahr der Vergleich).
+# {jahr} wird zum aktuellen Jahr, {nächstes_jahr} zum nächsten. Alles Weitere steht im README.
 
 
-# --------------------------------------------------------------------------
-#  Hauptfragen
-# --------------------------------------------------------------------------
+# ---------- Hauptfragen ----------
 
+# Schieberegler von 1 bis 10
 [[frage]]
 id = "score"
 art = "skala"
@@ -67,6 +16,7 @@ teil = "Ankommen"
 frage = "Wie bewertest du dein Jahr von 1 bis 10?"
 beschriftung = ["zum Vergessen", "legendär"]
 
+# Vier Regler, einer pro Quartal, die eine Kurve zeichnen
 [[frage]]
 id = "curve"
 art = "kurve"
@@ -74,6 +24,7 @@ teil = "Ankommen"
 frage = "Wie ging es dir in jedem Quartal?"
 hinweis = "Schieb die Regler, die Kurve zeichnet sich mit."
 
+# karte = die Antwort steht am Ende auf der Jahreskarte, mit dieser Überschrift
 [[frage]]
 id = "moment"
 teil = "Rückblick"
@@ -147,6 +98,7 @@ frage = "Wer hat dein Jahr besonders geprägt?"
 hinweis = "Und auf welche Weise?"
 platzhalter = "Besonders geprägt hat mich …"
 
+# felder = mehrere kleine Felder statt einem großen
 [[frage]]
 id = "more"
 teil = "Ausblick {nächstes_jahr}"
@@ -161,6 +113,8 @@ frage = "Was willst du lernen oder ausprobieren?"
 hinweis = "Eine Fähigkeit, ein Hobby, ein Abenteuer."
 platzhalter = "{nächstes_jahr} will ich …"
 
+# zeitkapsel = true: wird versiegelt und geht erst nächstes Silvester wieder auf.
+# kurz = Überschrift, wenn die Zeitkapsel geöffnet wird
 [[frage]]
 id = "predictions"
 teil = "Zeitkapsel"
@@ -172,10 +126,9 @@ platzhalter = ["Ich werde {nächstes_jahr} …", "Wir werden …", "{nächstes_j
 kurz = "Vorhersagen für {nächstes_jahr}"
 
 
-# --------------------------------------------------------------------------
-#  Bonusrunde (freiwillig)
-# --------------------------------------------------------------------------
+# ---------- Bonusrunde (freiwillig, alle mit bonus = true) ----------
 
+# karte_oben = steht groß ganz oben auf der Jahreskarte
 [[frage]]
 id = "words"
 bonus = true
@@ -225,6 +178,7 @@ hinweis = "Stell dir vor, du sitzt in einem Jahr wieder hier."
 platzhalter = "{nächstes_jahr} war das Jahr, in dem …"
 kurz = "Dein Satz für Silvester {nächstes_jahr}"
 
+# lang = extra großes Textfeld
 [[frage]]
 id = "letter"
 bonus = true

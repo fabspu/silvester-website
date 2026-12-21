@@ -42,7 +42,35 @@ platzhalter = "Mein schönster Moment war …"
 karte = "Schönster Moment"
 ```
 
-Alle Möglichkeiten (Bonusrunde, Zeitkapsel, mehrere Felder, Skala, Kurve, `{jahr}` und `{nächstes_jahr}`) sind oben in der Datei erklärt. Wenn etwas nicht stimmt, zeigt die Seite statt der Fragen an, in welcher Zeile der Fehler steckt.
+Ein Block reicht: kopieren, Texte ändern, fertig. Wenn etwas nicht stimmt, zeigt die Seite statt der Fragen an, in welcher Zeile der Fehler steckt.
+
+### Alle Einträge einer Frage
+
+| Eintrag | Bedeutung |
+|---|---|
+| `id = "moment"` | **Pflicht.** Kurzer Name ohne Leerzeichen und Umlaute, nur für die Technik. Jede Frage braucht eine eigene. |
+| `frage = "…"` | **Pflicht.** Die Frage selbst. |
+| `teil = "…"` | Überschrift oben rechts auf der Karte, z. B. `"Rückblick"`. Im PDF stehen Fragen mit gleichem Teil zusammen. |
+| `hinweis = "…"` | Kleiner Text unter der Frage. |
+| `platzhalter = "…"` | Grauer Beispieltext im leeren Antwortfeld. |
+| `bonus = true` | Die Frage gehört zur freiwilligen Bonusrunde. |
+| `zeitkapsel = true` | Die Antwort wird versiegelt und lässt sich erst nächstes Silvester wieder öffnen. |
+| `kurz = "…"` | Nur bei Zeitkapsel-Fragen: Überschrift beim Öffnen, z. B. `"Brief an dich"`. |
+| `karte = "…"` | Die Antwort steht am Ende auf der Jahreskarte, mit diesem Text als Überschrift. |
+| `karte_oben = true` | Die Antwort steht groß ganz oben auf der Jahreskarte (für die drei Wörter). |
+| `lang = true` | Extra großes Textfeld, z. B. für einen Brief. |
+| `felder = ["Mehr", "Weniger"]` | Mehrere kleine Felder statt einem großen. `platzhalter` ist dann auch eine Liste. |
+| `art = "skala"` | Schieberegler von 1 bis 10. Optional mit `beschriftung = ["zum Vergessen", "legendär"]`. |
+| `art = "kurve"` | Vier Regler, einer pro Quartal, die eine Kurve zeichnen. |
+
+In allen Texten wird `{jahr}` zum aktuellen und `{nächstes_jahr}` zum nächsten Jahr.
+
+### Stolperfallen
+
+- Texte stehen immer in `"Anführungszeichen"`. `true` und `false` nicht.
+- Anführungszeichen *im* Text: „deutsche“ nehmen, die stören nicht.
+- Text über mehrere Zeilen: mit drei Anführungszeichen anfangen und aufhören, also `hinweis = """Erste Zeile` und in der nächsten Zeile `zweite Zeile"""`.
+- Zeilen, die mit `#` anfangen, sind Kommentare und werden ignoriert.
 
 Wichtig: Die `id` einer Frage nicht mehr ändern, sobald sie einmal benutzt wurde. Darüber findet die Seite nächstes Jahr die alten Antworten zum Vergleich.
 

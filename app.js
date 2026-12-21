@@ -960,7 +960,7 @@ function configError(err) {
   card.innerHTML = `<p class="hint">Hoppla</p><h1>Die Fragen lassen sich nicht laden</h1>
     <p class="lead">In der Datei <strong>fragen.toml</strong> stimmt etwas nicht:</p>
     <p class="error">${esc(msg)}</p>
-    <p class="hint">Schau dir die genannte Stelle an, speichere die Datei und lade die Seite neu. Ganz oben in fragen.toml steht, wie eine Frage aufgebaut ist.</p>`;
+    <p class="hint">Schau dir die genannte Stelle an, speichere die Datei und lade die Seite neu. Wie eine Frage aufgebaut ist, steht im README.</p>`;
 }
 
 async function boot(d) {
