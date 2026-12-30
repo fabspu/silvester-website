@@ -24,6 +24,15 @@ teil = "Ankommen"
 frage = "Wie ging es dir in jedem Quartal?"
 hinweis = "Schieb die Regler, die Kurve zeichnet sich mit."
 
+# felder = mehrere kleine Felder statt einem großen
+[[frage]]
+id = "areas"
+teil = "Ankommen"
+frage = "Mit welchen Lebensbereichen warst du zufrieden, mit welchen weniger?"
+hinweis = "Zum Beispiel Arbeit oder Studium, Freundschaften, Familie, Gesundheit, Wohnen, Freizeit."
+felder = ["Zufrieden", "Weniger zufrieden"]
+platzhalter = ["Freundschaften, …", "Gesundheit, …"]
+
 # karte = die Antwort steht am Ende auf der Jahreskarte, mit dieser Überschrift
 [[frage]]
 id = "moment"
@@ -42,6 +51,13 @@ platzhalter = "Ich bin stolz darauf, dass …"
 karte = "Am meisten stolz"
 
 [[frage]]
+id = "grateful"
+teil = "Rückblick"
+frage = "Wofür bist du dieses Jahr besonders dankbar?"
+hinweis = "Menschen, Momente, Dinge, die nicht selbstverständlich waren."
+platzhalter = "Ich bin dankbar für …"
+
+[[frage]]
 id = "first"
 teil = "Rückblick"
 frage = "Was hast du dieses Jahr zum ersten Mal gemacht?"
@@ -55,6 +71,14 @@ frage = "Welcher Ort war dein Ort des Jahres?"
 hinweis = "Und warum gerade dieser?"
 platzhalter = "Mein Ort des Jahres war …"
 karte = "Ort des Jahres"
+
+[[frage]]
+id = "unbelievable"
+teil = "Rückblick"
+frage = "Hätte mir vor einem Jahr jemand gesagt, dass …, hätte ich es nicht geglaubt."
+hinweis = "Was ist passiert, womit du nie gerechnet hättest?"
+platzhalter = "… ich mal …"
+karte = "Hätte ich nicht geglaubt"
 
 [[frage]]
 id = "challenge"
@@ -78,6 +102,13 @@ hinweis = "Eine Erkenntnis, die du nicht vergessen willst."
 platzhalter = "Ich habe gelernt, dass …"
 
 [[frage]]
+id = "better"
+teil = "Herausforderungen"
+frage = "Was kannst du heute besser als vor einem Jahr?"
+hinweis = "Eine Fähigkeit, eine Gewohnheit, der Umgang mit etwas oder jemandem."
+platzhalter = "Heute kann ich besser …"
+
+[[frage]]
 id = "letgo"
 teil = "Herausforderungen"
 frage = "Was hast du losgelassen?"
@@ -98,7 +129,6 @@ frage = "Wer hat dein Jahr besonders geprägt?"
 hinweis = "Und auf welche Weise?"
 platzhalter = "Besonders geprägt hat mich …"
 
-# felder = mehrere kleine Felder statt einem großen
 [[frage]]
 id = "more"
 teil = "Ausblick {nächstes_jahr}"
